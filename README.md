@@ -1,0 +1,95 @@
+# Detecting Hidden Failures of Feed-Forward Geometry Models
+
+VA4MR project: when do models like VGGT and π³ produce 3D reconstructions that look right but are wrong, and can we detect this without retraining them?
+
+**Contents:** [Overview](#overview) · [Work packages](#work-packages) · [Setup](#setup) · [Data and models](#data-and-models) · [Project structure](#project-structure) · [Usage](#usage) · [Team workflow](#team-workflow) · [References](#references)
+
+## Overview
+
+Feed-forward geometry models such as VGGT [[1]](#references) and π³ [[2]](#references) recover camera poses, depth and 3D structure from images in a single forward pass [[3]](#references). Their predictions can look convincing even when the available views do not support a correct reconstruction.
+
+This project investigates these hidden failure modes and asks whether they can be detected without retraining the model. We run a pretrained geometry model on short multi-view groups from a calibrated RGB-D dataset [[4]](#references), then progressively reduce view overlap, add motion blur, or insert an unrelated image.
+
+Comparing predicted geometry with ground truth shows which conditions cause large pose or depth errors. We then design training-free reliability measures based on the model's confidence estimates and cross-view geometric consistency, and test how well they separate trustworthy reconstructions from plausible but incorrect ones.
+
+## Work packages
+
+| WP | Title | Goal | Status |
+|----|-------|------|--------|
+| WP1 | Baseline evaluation | Run a pretrained VGGT model on short RGB-D image groups and evaluate pose and depth against ground truth. | Not started |
+| WP2 | Controlled failure scenarios | Build multi-view challenges by varying overlap and adding motion blur or distractor images. | Not started |
+| WP3 | Reliability estimation | Implement reliability scores from the model's confidence output and cross-view geometric agreement. | Not started |
+| WP4 | Failure detection evaluation | Measure how well the scores flag high-error predictions: AUROC, error–coverage curves and failure-case visualizations. | Not started |
+
+Update the status column when a work package starts or finishes.
+
+## Setup
+
+```bash
+git clone git@github.com:trueyannik/va4mr-feedforwardmodels.git
+cd va4mr-feedforwardmodels
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+```
+
+Run the tests with `pytest`.
+
+> **ROS users:** if ROS is sourced in your shell, run `env -u PYTHONPATH pytest` instead. Otherwise a ROS pytest plugin is loaded and the run fails with `No module named 'yaml'`.
+
+## Data and models
+
+**Dataset:** TUM RGB-D benchmark [[4]](#references). Download sequences from the [TUM RGB-D download page](https://cvg.cit.tum.de/data/datasets/rgbd-dataset/download) and extract them into `data/tum_rgbd/`:
+
+```
+data/tum_rgbd/
+└── rgbd_dataset_freiburg1_xyz/
+    ├── rgb/
+    ├── depth/
+    ├── rgb.txt
+    ├── depth.txt
+    └── groundtruth.txt
+```
+
+`data/` is not tracked by git, so everyone downloads the data themselves.
+
+**Models:** pretrained code and weights for [VGGT](https://github.com/facebookresearch/vggt) and [π³](https://github.com/yyfz/Pi3).
+
+## Project structure
+
+```
+├── configs/      # experiment / model configs
+├── data/         # datasets (not tracked by git)
+├── docs/         # documentation, incl. implementation log
+├── notebooks/    # exploration notebooks
+├── outputs/      # results, checkpoints, plots (not tracked by git)
+├── scripts/      # entry points (evaluate, visualize, ...)
+├── src/va4mr/    # importable package code
+└── tests/        # tests (run with `pytest`)
+```
+
+## Usage
+
+To be added with WP1 (baseline evaluation).
+
+## Team workflow
+
+- `main` always works: only merge what ran on the robot.
+- Don't commit directly to `main`. Do new work on a feature branch:
+
+  ```bash
+  git switch main && git pull              # start from an up-to-date main
+  git switch -c feature/<short-name>      # create your branch
+  # ... work and commit ...
+  git push -u origin feature/<short-name> # then open a pull request on GitHub
+  ```
+
+- Merge a pull request only after someone else has reviewed it.
+- Record what you implemented in the [implementation log](docs/implementation_log.md): what you did, decisions and why, issues, results.
+
+## References
+
+- **[1]** J. Wang et al., "VGGT: Visual Geometry Grounded Transformer," CVPR, 2025. [Paper](https://openaccess.thecvf.com/content/CVPR2025/html/Wang_VGGT_Visual_Geometry_Grounded_Transformer_CVPR_2025_paper.html) · [Code](https://github.com/facebookresearch/vggt)
+- **[2]** Y. Wang et al., "π³: Permutation-Equivariant Visual Geometry Learning," ICLR, 2026. [Paper](https://proceedings.iclr.cc/paper_files/paper/2026/hash/11a09e0aaa74867c6b0719c639fc09f8-Abstract-Conference.html) · [Code](https://github.com/yyfz/Pi3)
+- **[3]** S. Wang et al., "DUSt3R: Geometric 3D Vision Made Easy," CVPR, 2024. [Paper](https://openaccess.thecvf.com/content/CVPR2024/html/Wang_DUSt3R_Geometric_3D_Vision_Made_Easy_CVPR_2024_paper.html)
+- **[4]** J. Sturm et al., "A Benchmark for the Evaluation of RGB-D SLAM Systems," IROS, 2012. [Paper](https://doi.org/10.1109/IROS.2012.6385773) · [Dataset](https://cvg.cit.tum.de/data/datasets/rgbd-dataset/download)
