@@ -24,6 +24,44 @@ Entry template (copy above the latest entry):
 -
 -->
 
+## 2026-12-08 – Project plan and WP1 foundations
+
+**Done**
+- Wrote the [project plan](project_plan.md): approach per work package, schedule up to the 24 Dec target and 26 Dec hard cutoff, and cut order if behind.
+- Dependencies in `pyproject.toml`: a CPU-only core, plus an optional `[model]` extra (torch, VGGT) for the GPU machine.
+- `va4mr.data.tum`: TUM loader. Matches RGB and depth by timestamp (≤ 20 ms), interpolates ground-truth poses at RGB timestamps (linear translation + slerp), and undistorts fr1/fr2.
+- `va4mr.geometry`: SE(3)/Sim(3), Umeyama, (un)projection, and covisibility between two depth maps.
+- `va4mr.metrics`: pairwise RRE/RTE + AUC@5/15/30, ATE after Sim(3), per-view and group-scale depth AbsRel/δ1, and per-pixel 3D error after one Sim(3).
+- `va4mr.models`: `Prediction` format (one convention for every model, saved as compressed `.npz`), `OracleModel` (ground truth + controlled noise) and a `VGGTModel` adapter.
+- Scripts: `download_tum.sh`, `make_manifest.py`, `run_inference.py`, `evaluate.py`.
+- 20 unit tests on synthetic data. A further VGGT test is skipped until torch is installed.
+- Added the VAMR mini-project requirements from the [RPG teaching page](https://rpg.ifi.uzh.ch/teaching.html) to the plan: 8-page self-contained report, all code and data must be reproducible, groups of 2–4. Also added a report outline, a reproducibility checklist and a suggested work split.
+
+**Decisions**
+- Evaluation and scores are numpy only, so they run on any laptop. Only inference needs the GPU box (vast.ai).
+- `numpy<2` and `opencv-python`, because VGGT requires exactly these. Laptop and GPU box then resolve to the same versions.
+- Undistort fr1/fr2. RGB and depth use the same undistortion map (depth with nearest neighbour) so they stay pixel-aligned. Undistorting changes the ground-truth covisibility by less than 0.03.
+- Pose metrics are relative, so they don't depend on the arbitrary gauge or scale of the prediction. RTE does not fold the sign: a reversed direction counts as 180°. Pairs with a ground-truth baseline under 2 cm get no RTE.
+- Covisibility treats pixels that land on a depth hole as *unknown*, not inconsistent. About 25–30% of Kinect pixels have no depth, and counting them made nearby views look like they barely overlap.
+- Rotation and vector angles use `atan2` instead of `arccos`, which had about 2e-6° error at zero angle.
+- `OracleModel` is a correctness check of the evaluation code: zero noise must give zero error, and injected noise the expected error. It is not a substitute for real runs: the GPU should not be the limiting factor, and real model runs happen on the rented GPU whenever needed.
+- Deadlines: team target Thu 24 Dec, hard cutoff Sat 26 Dec. After that all time goes to the exam (7 Jan), so the official 4 Jan deadline is not used as buffer.
+- Promoted the SIFT epipolar check (Sampson error under the predicted pose) to a must-have score. It is cheap, and it ties the project to the course's multiple-view geometry lectures (L06–L09).
+
+**Issues / open questions**
+- Ask the assistants whether our custom topic needs anything beyond the 8-page report and code, such as a proposal or a presentation.
+- The VGGT adapter and `run_inference.py` have not run yet: there is no torch locally. The first GPU session must run `VA4MR_RUN_VGGT=1 pytest tests/test_vggt.py`. This compares our in-memory preprocessing with VGGT's `load_and_preprocess_images` and checks the output shapes.
+- VGGT puts the principal point at exactly (W/2, H/2), and its K is kept as returned. Only the focal error is evaluated.
+
+**Results**
+- Oracle check on real fr1_xyz (9 groups × 8 views, stride 10): with zero noise the oracle gives 0 error on every metric (`outputs/eval/oracle_r0_t0_d0__clean_fr1_xyz/`). With 2° rotation, 2% translation and 5% depth noise it gives RRE 2.4° and a median 3D error of 5 cm (`outputs/eval/oracle_r2_t0.02_d0.05__clean_fr1_xyz/`). The manifest → `.npz` → evaluate chain also worked.
+- Ground-truth consistency: among in-view pixels, 86–99% of re-projected ground-truth depths agree within 10%. So poses, depth, intrinsics and undistortion fit together.
+- Even clean fr1_xyz groups (stride 10) span a wide range of overlap: the minimum pairwise overlap goes from 0.02 to 0.39. This is useful for the WP2 overlap bins.
+
+**Next**
+- `scripts/vast_setup.sh`, then GPU session 1: verify the VGGT preprocessing and get the clean baseline on dev + eval sequences.
+- WP2 manifests: overlap bins, blur, distractors.
+
 ## 2026-12-08 – Project setup
 
 **Done**

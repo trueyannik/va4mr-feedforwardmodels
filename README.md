@@ -16,12 +16,12 @@ Comparing predicted geometry with ground truth shows which conditions cause larg
 
 | WP | Title | Goal | Status |
 |----|-------|------|--------|
-| WP1 | Baseline evaluation | Run a pretrained VGGT model on short RGB-D image groups and evaluate pose and depth against ground truth. | Not started |
+| WP1 | Baseline evaluation | Run a pretrained VGGT model on short RGB-D image groups and evaluate pose and depth against ground truth. | In progress |
 | WP2 | Controlled failure scenarios | Build multi-view challenges by varying overlap and adding motion blur or distractor images. | Not started |
 | WP3 | Reliability estimation | Implement reliability scores from the model's confidence output and cross-view geometric agreement. | Not started |
 | WP4 | Failure detection evaluation | Measure how well the scores flag high-error predictions: AUROC, error–coverage curves and failure-case visualizations. | Not started |
 
-Update the status column when a work package starts or finishes.
+Update the status column when a work package starts or finishes. The detailed roadmap, schedule and design decisions are in the [project plan](docs/project_plan.md).
 
 ## Setup
 
@@ -33,7 +33,9 @@ source .venv/bin/activate
 pip install -e ".[dev]"
 ```
 
-Run the tests with `pytest`.
+This installs the CPU-only core (data loading, metrics, analysis). On the GPU machine, install `pip install -e ".[model,dev]"` instead, which adds PyTorch and VGGT.
+
+Run the tests with `pytest`. They need neither a GPU nor the dataset.
 
 > **ROS users:** if ROS is sourced in your shell, run `env -u PYTHONPATH pytest` instead. Otherwise a ROS pytest plugin is loaded and the run fails with `No module named 'yaml'`.
 
@@ -70,7 +72,32 @@ data/tum_rgbd/
 
 ## Usage
 
-To be added with WP1 (baseline evaluation).
+The pipeline is **manifest → inference → evaluation**. Only inference needs a GPU.
+
+1. Download data and define the image groups (CPU):
+
+   ```bash
+   scripts/download_tum.sh fr1_xyz
+   python scripts/make_manifest.py --sequences fr1_xyz --size 8 --stride 10 \
+       --out outputs/manifests/clean_fr1_xyz.jsonl
+   ```
+
+2. Check the evaluation code against known answers. The ground-truth oracle must give (near) zero error; add `--rot-deg 2 --depth-rel 0.05` to see injected noise come out as the expected error:
+
+   ```bash
+   python scripts/evaluate.py --manifest outputs/manifests/clean_fr1_xyz.jsonl --model oracle
+   ```
+
+3. Run VGGT on the GPU machine and evaluate the cached predictions:
+
+   ```bash
+   python scripts/run_inference.py --manifest outputs/manifests/clean_fr1_xyz.jsonl \
+       --model vggt --out outputs/preds/vggt_clean_fr1_xyz
+   python scripts/evaluate.py --manifest outputs/manifests/clean_fr1_xyz.jsonl \
+       --pred-dir outputs/preds/vggt_clean_fr1_xyz
+   ```
+
+Results are written to `outputs/eval/<run>__<manifest>/`: `groups.csv` has one row per group, `views.csv` one row per view. Metric definitions are in the docstrings of `src/va4mr/metrics/`.
 
 ## Team workflow
 
