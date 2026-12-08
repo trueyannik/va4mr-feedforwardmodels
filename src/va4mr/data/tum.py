@@ -11,9 +11,18 @@ Notes on the data (https://cvg.cit.tum.de/data/datasets/rgbd-dataset/file_format
   camera's optical centre in the motion-capture world, i.e. camera-to-world.
 - Depth PNGs are 16 bit, scaled by 5000 (5000 = 1 m), 0 = no measurement. They are
   already registered to the colour image's pixel grid.
-- fr1/fr2 colour images are distorted. With ``undistort=True`` (default) RGB and depth
-  are remapped with the same undistortion map (depth: nearest neighbour), so both fit
-  a pinhole camera with the calibrated K. fr3 images are already undistorted.
+- Depth images are already corrected for the Kinect's depth scale error by TUM.
+- fr1/fr2 colour images are distorted. Two intrinsics modes:
+
+  * ``undistort=True`` (default): RGB and depth are remapped with the same
+    undistortion map (depth: nearest neighbour), so both fit a pinhole camera with
+    the calibrated K.
+  * ``undistort=False``: raw images with the ROS default intrinsics (fx = fy = 525,
+    cx = 319.5, cy = 239.5). This is what TUM recommends, because the depth was
+    registered by the OpenNI driver and undistorting it "is not trivial".
+
+  Which mode gives cleaner baseline numbers is decided empirically in GPU session 1.
+  fr3 images are already undistorted, so both modes use the fr3 calibration.
 """
 
 from __future__ import annotations
@@ -50,6 +59,9 @@ class CameraCalib:
     def is_distorted(self) -> bool:
         return any(abs(d) > 0 for d in self.dist)
 
+
+# TUM's recommended intrinsics for raw (not undistorted) fr1/fr2 images.
+ROS_DEFAULT = CameraCalib(525.0, 525.0, 319.5, 239.5, (0.0, 0.0, 0.0, 0.0, 0.0))
 
 # Official calibration of the colour cameras.
 CALIBRATION: dict[str, CameraCalib] = {
@@ -214,6 +226,8 @@ class TumSequence:
         self.camera = camera or camera_of(self.root)
         self.calib = CALIBRATION[self.camera]
         self.undistort = undistort and self.calib.is_distorted
+        # pinhole intrinsics matching the images this loader returns
+        self._K = ROS_DEFAULT.K if (self.calib.is_distorted and not undistort) else self.calib.K
 
         rgb_ts, rgb_files = read_file_list(self.root / "rgb.txt")
         depth_ts, depth_files = read_file_list(self.root / "depth.txt")
@@ -246,7 +260,7 @@ class TumSequence:
     @property
     def K(self) -> np.ndarray:
         """Pinhole intrinsics of the images returned by :meth:`load_rgb` / :meth:`load_depth`."""
-        return self.calib.K
+        return self._K.copy()
 
     @property
     def timestamps(self) -> np.ndarray:

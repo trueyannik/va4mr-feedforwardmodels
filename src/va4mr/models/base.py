@@ -62,14 +62,20 @@ class Prediction:
     _MAPS = ("depth", "depth_conf", "points", "points_conf")
 
     def save(self, path: str | Path, half: bool = True) -> None:
-        """Save as compressed ``.npz``. Dense maps are stored as float16 if ``half``."""
+        """Save as compressed ``.npz``.
+
+        With ``half``, depth and point maps are stored as float16 (relative precision
+        ~5e-4). Confidence maps always stay float32: VGGT's ``1 + exp(x)`` can exceed
+        the float16 maximum of 65504.
+        """
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
         arrays = {"w2c": self.w2c.astype(np.float64), "K": self.K.astype(np.float64)}
         for name in self._MAPS:
             a = getattr(self, name)
             if a is not None:
-                arrays[name] = a.astype(np.float16 if half else np.float32)
+                to_half = half and not name.endswith("_conf")
+                arrays[name] = a.astype(np.float16 if to_half else np.float32)
         meta = {"transform": self.transform.to_dict(), "model": self.model, "extras": self.extras}
         arrays["meta"] = np.frombuffer(json.dumps(meta).encode(), dtype=np.uint8)
         np.savez_compressed(path, **arrays)

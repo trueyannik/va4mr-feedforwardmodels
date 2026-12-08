@@ -55,12 +55,14 @@ def test_distractor_views_are_excluded(plane_group):
 
 def test_prediction_save_load(plane_group, tmp_path):
     pred = OracleModel(OracleNoise(rot_deg=1.0)).predict(plane_group)
+    pred.depth_conf[0, 0, 0] = 1e6  # VGGT confidences can be large
     pred.save(tmp_path / "p.npz")
     back = Prediction.load(tmp_path / "p.npz")
     np.testing.assert_array_equal(back.w2c, pred.w2c)
     assert back.transform == pred.transform and back.model == "oracle"
     assert back.extras["noise"]["rot_deg"] == 1.0
     np.testing.assert_allclose(back.depth, pred.depth, rtol=1e-3)
+    assert back.depth_conf[0, 0, 0] == 1e6
     row_a, _ = evaluate_group(pred, plane_group)
     row_b, _ = evaluate_group(back, plane_group)
     assert row_b["rre_mean"] == pytest.approx(row_a["rre_mean"])

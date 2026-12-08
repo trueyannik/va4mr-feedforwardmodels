@@ -138,7 +138,7 @@ Thursdays 10 and 17 Dec still have VAMR lectures (8:00–9:45, L13 visual-inerti
 | Dates | Work | Gate |
 |---|---|---|
 | Tue 8 – Thu 10 Dec | WP1 foundations: deps, TUM loader, geometry, metrics, OracleModel, unit tests | Oracle check on real fr1_xyz gives zero error ✅ |
-| Fri 11 – Sun 13 Dec | vast.ai setup script; **GPU session 1**: verify the VGGT adapter, clean baseline; start WP2 manifests | **WP1 baseline numbers exist** |
+| Fri 11 – Sun 13 Dec | **GPU session 1** ([guide](gpu_session.md)): verify the VGGT adapter, clean baseline in both intrinsics modes, choose the mode; start WP2 manifests | **WP1 baseline numbers exist** |
 | Mon 14 – Tue 15 Dec | WP2 manifests; **GPU session 2**: full VGGT sweep | All scenario predictions cached |
 | Wed 16 – Thu 17 Dec | WP3 must-have scores (incl. epipolar check), input-only baselines | Scores for all groups |
 | Fri 18 Dec | WP4 first pass; π³ adapter; **report skeleton** (section headings, figure list, Method draft) | |

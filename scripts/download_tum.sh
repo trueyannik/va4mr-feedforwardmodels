@@ -4,8 +4,8 @@
 # Usage:  scripts/download_tum.sh fr1_xyz fr1_desk ...
 #         DATA_ROOT=/workspace/data/tum_rgbd scripts/download_tum.sh fr1_xyz
 #
-# Sequence sizes (compressed): fr1_xyz 0.45 GB, fr1_desk 0.36 GB, fr1_desk2 0.37 GB,
-# fr1_room 0.83 GB, fr2_desk 1.7 GB, fr3_long_office_household 1.6 GB.
+# Sequence sizes (compressed): fr1_xyz 0.45 GB, fr1_desk 0.34 GB, fr1_desk2 0.35 GB,
+# fr1_room 0.78 GB, fr2_desk 1.9 GB, fr3_long_office_household 1.5 GB.
 set -euo pipefail
 
 DATA_ROOT="${DATA_ROOT:-data/tum_rgbd}"
