@@ -5,15 +5,36 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "va4mr"
 version = "0.1.0"
-description = "VA4MR feedforward models"
+description = "Detecting hidden failures of feed-forward geometry models (VGGT, π³)"
 readme = "README.md"
 requires-python = ">=3.10"
+# Core: everything needed for data loading, metrics, scores and analysis (CPU only).
+# numpy<2 and opencv-python (not -headless) match what VGGT itself requires, so the
+# laptop and the GPU box resolve to the same versions and only one cv2 is installed.
 dependencies = [
-    # e.g. "numpy", "torch", "opencv-python"
+    "numpy>=1.24,<2",
+    "scipy>=1.10",
+    "opencv-python>=4.8",
+    "pillow>=10.0",
+    "pandas>=2.0",
+    "scikit-learn>=1.3",
+    "matplotlib>=3.7",
+    "pyyaml>=6.0",
+    "tqdm>=4.60",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest"]
+# Model inference (needs a CUDA GPU in practice). Not needed for evaluation or analysis.
+model = [
+    "torch>=2.3",
+    "torchvision>=0.18",
+    "huggingface_hub",
+    "vggt @ git+https://github.com/facebookresearch/vggt.git",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
