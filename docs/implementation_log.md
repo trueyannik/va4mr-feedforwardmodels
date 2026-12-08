@@ -24,6 +24,28 @@ Entry template (copy above the latest entry):
 -
 -->
 
+## 2026-12-08 – GPU session 1 prepared
+
+**Done**
+- `scripts/vast_setup.sh`: one-time setup of a vast.ai instance (system libraries, `.[model,dev]`, GPU check, data download).
+- `scripts/run_wp1_baseline.sh`: tests (incl. the real VGGT forward pass) → manifest → inference + evaluation in both intrinsics modes → comparison. Everything is logged to `results/wp1_baseline/session.log`.
+- `scripts/compare_eval.py`: runs side by side, one table per metric.
+- `evaluate.py` also writes `summary.csv` (mean and median per sequence and overall).
+- New real-data VGGT test (`test_vggt_on_fr1_xyz`) with loose bounds that catch convention bugs.
+- [GPU session guide](gpu_session.md): renting, setup, run, checks, copying results back, troubleshooting.
+
+**Decisions**
+- Intrinsics: TUM recommends raw images with the ROS default K (fx = fy = 525) for fr1/fr2, because undistorting the pre-registered depth "is not trivial". We had been undistorting with the calibrated K. On ground truth both give the same consistency, so session 1 runs VGGT both ways (`--no-undistort`) and the baseline decides. `evaluate.py` reads the mode from the inference `run.json`, so ground truth is always loaded the way the model saw the images.
+- TUM depth is already corrected for the Kinect depth scale (checked on the TUM page), so no extra factor is needed.
+- VGGT is pinned to commit `a288dd0f` for reproducibility. `run.json` records the installed commit.
+- Confidence maps are saved as float32: VGGT's `1 + exp(x)` can exceed the float16 range. Depth and points stay float16.
+- WP1 groups: 8 views, stride 10, a new group every 40 frames (half-overlapping), about 200 groups. Manifests and result tables go to the tracked `results/` folder; predictions stay on the GPU box and are regenerated when needed.
+- The repo is public, so the box clones over HTTPS. No SSH agent forwarding to rented machines.
+
+**Next**
+- GPU session 1: run the guide and pick the intrinsics mode.
+- Then WP2 manifests.
+
 ## 2026-12-08 – Project plan and WP1 foundations
 
 **Done**

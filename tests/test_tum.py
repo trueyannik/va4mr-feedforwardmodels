@@ -38,6 +38,14 @@ def test_sequence_loading(fake_tum):
     assert resolve_sequence_dir("fr3_fake", fake_tum.parent) == fake_tum
 
 
+def test_raw_mode_uses_ros_default_intrinsics(fake_tum):
+    raw = TumSequence(fake_tum.name, data_root=fake_tum.parent, camera="freiburg1", undistort=False)
+    assert not raw.undistort
+    np.testing.assert_allclose(raw.K, [[525.0, 0, 319.5], [0, 525.0, 239.5], [0, 0, 1]])
+    fr3 = TumSequence(fake_tum.name, data_root=fake_tum.parent, undistort=False)
+    assert fr3.K[0, 0] == 535.4  # fr3 is already undistorted: keeps its calibration
+
+
 def test_undistortion_keeps_shape(fake_tum):
     seq = TumSequence(fake_tum.name, data_root=fake_tum.parent, camera="freiburg1")
     assert seq.undistort

@@ -17,6 +17,7 @@ Examples:
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -43,11 +44,19 @@ def main() -> None:
     ap.add_argument("--rot-deg", type=float, default=0.0, help="oracle rotation noise")
     ap.add_argument("--trans-rel", type=float, default=0.0, help="oracle translation noise")
     ap.add_argument("--depth-rel", type=float, default=0.0, help="oracle depth noise")
+    ap.add_argument("--no-undistort", action="store_true",
+                    help="oracle only: raw fr1/fr2 images with ROS default intrinsics. "
+                    "With --pred-dir the setting is read from <pred-dir>/run.json")
     ap.add_argument("--out", default=None, help="output folder (default outputs/eval/<name>)")
     args = ap.parse_args()
 
     specs = read_manifest(args.manifest)
-    seqs = SequenceCache(args.data_root)
+    undistort = not args.no_undistort
+    if args.pred_dir and (Path(args.pred_dir) / "run.json").exists():
+        # ground truth must be loaded exactly like the images the model saw
+        undistort = json.loads((Path(args.pred_dir) / "run.json").read_text()).get("undistort", True)
+    seqs = SequenceCache(args.data_root, undistort=undistort)
+    print(f"intrinsics mode: {'undistorted (calibrated K)' if undistort else 'raw (ROS default K for fr1/fr2)'}")
     if args.model == "oracle":
         model = OracleModel(OracleNoise(rot_deg=args.rot_deg, trans_rel=args.trans_rel, depth_rel=args.depth_rel))
         run_name = f"oracle_r{args.rot_deg:g}_t{args.trans_rel:g}_d{args.depth_rel:g}"
@@ -83,9 +92,20 @@ def main() -> None:
     pd.DataFrame(view_rows).to_csv(out / "views.csv", index=False)
 
     cols = [c for c in SUMMARY_COLS if c in groups]
+    summary = summarize(groups, cols)
+    summary.to_csv(out / "summary.csv")
     with pd.option_context("display.float_format", "{:.4f}".format, "display.width", 200):
-        print(groups.groupby(["sequence", "scenario"])[cols].mean().T)
-    print(f"wrote {len(groups)} groups to {out}/")
+        print(summary.xs("median", axis=1, level=1).T)
+    print(f"wrote {len(groups)} groups to {out}/ (groups.csv, views.csv, summary.csv)")
+
+
+def summarize(groups: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
+    """Mean and median per sequence and over all groups (rows), per metric (columns)."""
+    per_seq = groups.groupby("sequence")[cols].agg(["mean", "median"])
+    overall = groups[cols].agg(["mean", "median"]).unstack().to_frame("all").T
+    out = pd.concat([per_seq, overall])
+    out.insert(0, ("n_groups", ""), [*groups.groupby("sequence").size(), len(groups)])
+    return out
 
 
 if __name__ == "__main__":

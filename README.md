@@ -97,7 +97,9 @@ The pipeline is **manifest → inference → evaluation**. Only inference needs 
        --pred-dir outputs/preds/vggt_clean_fr1_xyz
    ```
 
-Results are written to `outputs/eval/<run>__<manifest>/`: `groups.csv` has one row per group, `views.csv` one row per view. Metric definitions are in the docstrings of `src/va4mr/metrics/`.
+Results are written to `outputs/eval/<run>__<manifest>/`: `groups.csv` has one row per group, `views.csv` one row per view, and `summary.csv` mean and median per sequence. Metric definitions are in the docstrings of `src/va4mr/metrics/`.
+
+**On a rented GPU:** [docs/gpu_session.md](docs/gpu_session.md) walks through a full session. In short: `scripts/vast_setup.sh` installs everything and downloads the data, then `scripts/run_wp1_baseline.sh` produces the WP1 baseline in `results/`.
 
 ## Team workflow
 

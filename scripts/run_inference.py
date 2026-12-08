@@ -30,6 +30,8 @@ def main() -> None:
     ap.add_argument("--model", default="vggt", choices=["vggt", "oracle"])
     ap.add_argument("--checkpoint", default=None, help="model checkpoint (VGGT default: facebook/VGGT-1B)")
     ap.add_argument("--data-root", default=str(DEFAULT_DATA_ROOT))
+    ap.add_argument("--no-undistort", action="store_true",
+                    help="feed raw fr1/fr2 images (ROS default intrinsics) instead of undistorted ones")
     ap.add_argument("--out", required=True)
     ap.add_argument("--full-precision-maps", action="store_true", help="store maps as float32 instead of float16")
     ap.add_argument("--overwrite", action="store_true", help="recompute groups that already have a prediction")
@@ -46,7 +48,7 @@ def main() -> None:
     model = build_model(args.model, **kwargs)
     t_load = time.perf_counter() - t_load
 
-    seqs = SequenceCache(args.data_root)
+    seqs = SequenceCache(args.data_root, undistort=not args.no_undistort)
     runtimes = []
     t_start = time.perf_counter()
     for spec in tqdm(todo, desc=args.model):
@@ -59,6 +61,7 @@ def main() -> None:
         "model": args.model,
         "checkpoint": getattr(model, "checkpoint", None),
         "manifest": str(args.manifest),
+        "undistort": not args.no_undistort,
         "n_groups_manifest": len(specs),
         "n_groups_run": len(todo),
         "model_load_s": t_load,
@@ -66,6 +69,13 @@ def main() -> None:
         "forward_s_median": float(np.median(runtimes)) if runtimes else None,
         "host": platform.node(),
     }
+    try:  # exact VGGT commit, if installed from git
+        from importlib.metadata import distribution
+
+        direct_url = json.loads(distribution("vggt").read_text("direct_url.json") or "{}")
+        info["vggt_commit"] = direct_url.get("vcs_info", {}).get("commit_id")
+    except Exception:
+        pass
     try:
         import torch
 
