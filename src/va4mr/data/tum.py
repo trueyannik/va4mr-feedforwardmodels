@@ -14,14 +14,14 @@ Notes on the data (https://cvg.cit.tum.de/data/datasets/rgbd-dataset/file_format
 - Depth images are already corrected for the Kinect's depth scale error by TUM.
 - fr1/fr2 colour images are distorted. Two intrinsics modes:
 
-  * ``undistort=True`` (default): RGB and depth are remapped with the same
-    undistortion map (depth: nearest neighbour), so both fit a pinhole camera with
-    the calibrated K.
-  * ``undistort=False``: raw images with the ROS default intrinsics (fx = fy = 525,
-    cx = 319.5, cy = 239.5). This is what TUM recommends, because the depth was
-    registered by the OpenNI driver and undistorting it "is not trivial".
+  * ``undistort=False`` (default): raw images with the ROS default intrinsics
+    (fx = fy = 525, cx = 319.5, cy = 239.5). This is what TUM recommends, because the
+    depth was registered by the OpenNI driver and undistorting it "is not trivial".
+  * ``undistort=True``: RGB and depth are remapped with the same undistortion map
+    (depth: nearest neighbour), so both fit a pinhole camera with the calibrated K.
 
-  Which mode gives cleaner baseline numbers is decided empirically in GPU session 1.
+  GPU session 1 (WP1 baseline) compared both with VGGT: raw gave lower depth error in
+  125 of 131 fr1/fr2 groups and lower 3D error in 124, so raw is the default.
   fr3 images are already undistorted, so both modes use the fr3 calibration.
 """
 
@@ -216,7 +216,7 @@ class TumSequence:
         self,
         name_or_path: str | Path,
         data_root: str | Path = DEFAULT_DATA_ROOT,
-        undistort: bool = True,
+        undistort: bool = False,
         max_dt: float = 0.02,
         max_gt_gap: float = 0.05,
         camera: str | None = None,

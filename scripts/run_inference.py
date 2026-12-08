@@ -30,8 +30,8 @@ def main() -> None:
     ap.add_argument("--model", default="vggt", choices=["vggt", "oracle"])
     ap.add_argument("--checkpoint", default=None, help="model checkpoint (VGGT default: facebook/VGGT-1B)")
     ap.add_argument("--data-root", default=str(DEFAULT_DATA_ROOT))
-    ap.add_argument("--no-undistort", action="store_true",
-                    help="feed raw fr1/fr2 images (ROS default intrinsics) instead of undistorted ones")
+    ap.add_argument("--undistort", action="store_true",
+                    help="undistort fr1/fr2 images (calibrated K) instead of raw images with the ROS default K")
     ap.add_argument("--out", required=True)
     ap.add_argument("--full-precision-maps", action="store_true", help="store maps as float32 instead of float16")
     ap.add_argument("--overwrite", action="store_true", help="recompute groups that already have a prediction")
@@ -48,7 +48,7 @@ def main() -> None:
     model = build_model(args.model, **kwargs)
     t_load = time.perf_counter() - t_load
 
-    seqs = SequenceCache(args.data_root, undistort=not args.no_undistort)
+    seqs = SequenceCache(args.data_root, undistort=args.undistort)
     runtimes = []
     t_start = time.perf_counter()
     for spec in tqdm(todo, desc=args.model):
@@ -61,7 +61,7 @@ def main() -> None:
         "model": args.model,
         "checkpoint": getattr(model, "checkpoint", None),
         "manifest": str(args.manifest),
-        "undistort": not args.no_undistort,
+        "undistort": args.undistort,
         "n_groups_manifest": len(specs),
         "n_groups_run": len(todo),
         "model_load_s": t_load,

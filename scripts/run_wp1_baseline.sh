@@ -8,8 +8,9 @@
 #   1. tests, including the real VGGT forward pass (downloads the ~5 GB checkpoint once)
 #   2. manifest of clean groups              -> results/manifests/wp1_clean.jsonl
 #   3. inference + evaluation in both intrinsics modes:
-#        undistorted: fr1/fr2 undistorted, calibrated K (our default)
-#        raw:         raw fr1/fr2 images, ROS default K (TUM's recommendation)
+#        raw:         raw fr1/fr2 images, ROS default K (TUM's recommendation; default
+#                     since session 1)
+#        undistorted: fr1/fr2 undistorted, calibrated K
 #                                            -> results/wp1_baseline/vggt_{undistorted,raw}/
 #   4. side-by-side comparison of both modes
 #
@@ -43,7 +44,7 @@ fi
 
 for mode in undistorted raw; do
     flag=""
-    [ "$mode" = raw ] && flag="--no-undistort"
+    [ "$mode" = undistorted ] && flag="--undistort"
     echo "== 3. inference ($mode)"
     $PYTHON scripts/run_inference.py --manifest "$MANIFEST" --model vggt $flag \
         --out "outputs/preds/vggt_wp1_$mode"
