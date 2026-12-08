@@ -80,7 +80,7 @@ bash scripts/run_wp1_baseline.sh
 |---|---|---|
 | 1. Tests | All unit tests. Then on the GPU: our preprocessing must match VGGT's `load_and_preprocess_images` exactly, and one fr1_xyz group must stay within loose error bounds (RRE < 5°, RTE < 30°). The first model load downloads the 5 GB checkpoint | A pose convention, resolution or intrinsics bug |
 | 2. Manifest | Clean groups: 8 views, stride 10 frames (0.33 s), a new group every 40 frames, ~200 groups over 6 sequences, with ground-truth overlap per group → `results/manifests/wp1_clean.jsonl` | Missing data |
-| 3. Inference + evaluation | Runs twice: **undistorted** (fr1/fr2 undistorted, calibrated K) and **raw** (raw fr1/fr2 images, ROS default K, as TUM recommends) → `results/wp1_baseline/vggt_{undistorted,raw}/` | |
+| 3. Inference + evaluation | Runs twice: **undistorted** (fr1/fr2 undistorted, calibrated K) and **raw** (raw fr1/fr2 images, ROS default K, as TUM recommends; the default since session 1) → `results/wp1_baseline/vggt_{undistorted,raw}/` | |
 | 4. Comparison | Median of each metric per sequence, both modes side by side | |
 
 The script stops at the first failure, and the whole output is logged to `results/wp1_baseline/session.log`. It is safe to re-run: finished predictions are skipped.

@@ -54,7 +54,7 @@ Because of this, the **epipolar check is promoted from "Should" to "Must"** in W
 - Parse `rgb.txt`, `depth.txt` and `groundtruth.txt`, and match frames by timestamp (max difference 20 ms, like TUM `associate.py`).
 - Interpolate ground-truth poses at RGB timestamps: linear for translation, slerp for rotation. TUM poses are camera-to-world.
 - Depth PNG ÷ 5000 gives metres; 0 means invalid.
-- Use the per-camera intrinsics (fr1/fr2/fr3). fr1/fr2 are undistorted with the official coefficients: RGB bilinear, depth nearest-neighbour. fr3 images are already undistorted.
+- Intrinsics: raw fr1/fr2 images with TUM's recommended ROS default K (fx = fy = 525). GPU session 1 compared this against undistorting with the official calibration, and raw gave lower depth and 3D errors in almost every group. fr3 images are already undistorted and use their calibration.
 
 **Sequences** (all with public ground truth)
 
@@ -82,6 +82,24 @@ Because of this, the **epipolar check is promoted from "Should" to "Must"** in W
 - Per-pixel 3D error: predicted world points are aligned to ground-truth back-projected points with one Sim(3). Pixels correspond, so no matching is needed.
 
 **Output:** clean-condition error distributions. These are used to set the WP4 failure thresholds.
+
+**WP1 result (session 1, 192 clean groups, raw intrinsics):** VGGT is accurate on clean TUM. Over all groups the median errors are:
+
+| Metric | Median |
+|---|---|
+| RRE | 0.48° |
+| RTE | 2.7° |
+| AUC@30 | 0.93 |
+| ATE | 5 mm |
+| depth AbsRel (group scale) | 4.0% |
+| focal error | 2.3% |
+
+No group has a pair rotation error above 5°. Ground-truth overlap already predicts the error strongly: ρ = −0.80 between `rre_mean` and the worst pairwise overlap, and −0.76 for `scale_spread`. Details are in the [implementation log](implementation_log.md).
+
+Consequences for the WP4 failure labels:
+- Don't use the *maximum* pairwise RTE. On short baselines (2–5 cm) it reaches 30–60° even when the reconstruction is fine. Use AUC@30, mean/median RTE, or raise the RTE baseline threshold to about 5 cm.
+- Report the 3D point error relative to the median scene depth, not in metres. In metres it mostly reflects how far away the scene is (fr3: 10 cm at the same relative accuracy).
+- Clean data has almost no failures (7 of 192 groups with AUC@30 < 0.7), so the failure classes come from WP2, as planned.
 
 ## WP2: Controlled failure scenarios
 

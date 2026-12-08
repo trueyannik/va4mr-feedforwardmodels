@@ -44,17 +44,17 @@ def main() -> None:
     ap.add_argument("--rot-deg", type=float, default=0.0, help="oracle rotation noise")
     ap.add_argument("--trans-rel", type=float, default=0.0, help="oracle translation noise")
     ap.add_argument("--depth-rel", type=float, default=0.0, help="oracle depth noise")
-    ap.add_argument("--no-undistort", action="store_true",
-                    help="oracle only: raw fr1/fr2 images with ROS default intrinsics. "
+    ap.add_argument("--undistort", action="store_true",
+                    help="oracle only: undistorted fr1/fr2 images with the calibrated K. "
                     "With --pred-dir the setting is read from <pred-dir>/run.json")
     ap.add_argument("--out", default=None, help="output folder (default outputs/eval/<name>)")
     args = ap.parse_args()
 
     specs = read_manifest(args.manifest)
-    undistort = not args.no_undistort
+    undistort = args.undistort
     if args.pred_dir and (Path(args.pred_dir) / "run.json").exists():
         # ground truth must be loaded exactly like the images the model saw
-        undistort = json.loads((Path(args.pred_dir) / "run.json").read_text()).get("undistort", True)
+        undistort = json.loads((Path(args.pred_dir) / "run.json").read_text()).get("undistort", False)
     seqs = SequenceCache(args.data_root, undistort=undistort)
     print(f"intrinsics mode: {'undistorted (calibrated K)' if undistort else 'raw (ROS default K for fr1/fr2)'}")
     if args.model == "oracle":

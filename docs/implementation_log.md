@@ -24,6 +24,77 @@ Entry template (copy above the latest entry):
 -
 -->
 
+## 2026-12-08 – GPU session 1: WP1 baseline
+
+**Done**
+- Ran [the GPU session guide](gpu_session.md) on a vast.ai RTX 4090 (24 GB, PyTorch 2.14.1 + CUDA 13.0, Python 3.12), at commit `c4be8cb` with VGGT `a288dd0f`.
+  - Instance: vast.ai PyTorch template, SSH launch mode, 64 GB disk. The repo was cloned over HTTPS, then `vast_setup.sh` and `run_wp1_baseline.sh` ran unchanged.
+  - Setup downloaded all 6 sequences and left 58 GB free.
+  - `results/` was copied back to the laptop with `rsync` (the command is in the guide).
+- Tests: 24 passed, including all three real-VGGT tests (preprocessing identical to VGGT's loader, forward shapes, fr1_xyz sanity bounds).
+- 192 clean groups (8 views, stride 10, a new group every 40 frames) over 6 sequences: fr1_desk 13, fr1_desk2 14, fr1_room 33, fr1_xyz 18, fr2_desk 53, fr3_long_office_household 61.
+- VGGT inference and evaluation in both intrinsics modes, 192 of 192 groups each. Results are in `results/wp1_baseline/` (`groups.csv`, `views.csv`, `summary.csv`, `run.json` per mode, plus `session.log`). The manifest is in `results/manifests/wp1_clean.jsonl`.
+- Runtime: 16 s to load the model, 0.37 s per 8-view forward pass, about 4.8 min of inference per mode, about 17 min for the whole script including tests and data checks.
+- Analysis on the laptop: mode comparison with `compare_eval.py`, error distributions and tails, correlation of errors with ground-truth overlap, and the short-baseline RTE check on fr1_xyz.
+- Code changes after the analysis:
+  - raw mode is now the default: `TumSequence(undistort=False)`;
+  - `run_inference.py` and `evaluate.py`: `--no-undistort` replaced by `--undistort`; `evaluate.py` falls back to raw when `run.json` has no mode;
+  - `run_wp1_baseline.sh` passes `--undistort` for the undistorted run, so it still reproduces both modes;
+  - `tests/test_tum.py`: raw is tested as the default, undistortion with an explicit `undistort=True`;
+  - the GPU guide, plan and README were updated to match.
+- WP1 status set to Done.
+
+**Decisions**
+- **Intrinsics: raw images with the ROS default K** (TUM's recommendation) are now the default; `--undistort` keeps the other mode available.
+  - In fr1/fr2 groups, raw had lower depth error in 125 of 131 groups, lower 3D error in 124, lower focal error in 99, and lower pose error in about 82.
+  - The medians over all groups (undistorted → raw): AbsRel 4.5% → 3.9%, 3D error 9.4 → 5.4 cm, focal error 3.2% → 2.3%.
+  - fr3 was identical in both modes, as expected (control).
+- WP4 failure labels must not use the maximum pairwise RTE, because of the short-baseline noise described below. Use AUC@30 or mean/median RTE, or skip pairs closer than about 5 cm. The plan now says this.
+- The 3D point error should be reported relative to the median scene depth.
+- Clean TUM gives very few failures (see the tails below). The failure classes for WP3/WP4 therefore come from the WP2 scenarios, as the plan assumed; clean groups serve as the negative class and set the thresholds.
+
+**Issues / open questions**
+- RTE on short baselines: on fr1_xyz, a view's worst RTE grows as its shortest baseline shrinks (ρ = −0.64 over 144 views); rotation error does not (ρ = +0.18). Groups with `rte_max` ≈ 35° all contain pairs only 2.7–3.4 cm apart. Raising the RTE threshold from 2 to 5 cm, or weighting by baseline, needs predictions again. Recomputing in the next GPU session takes about 5 minutes.
+- The 3D error in metres doesn't follow overlap (ρ ≈ −0.05), because it depends on scene depth (fr3: 10 cm median with good poses and 4% depth error).
+- The manifest's overlap values were computed in undistorted mode. On ground truth both modes differ by less than 0.03, so they are kept.
+- Predictions (`outputs/preds/`, about 10 GB) were not copied back. They are lost once the instance is destroyed. The two metric fixes above therefore need a re-run (about 5 min per mode).
+- `run.json` records the VGGT commit but not our own repo commit or whether the tree had uncommitted changes. Worth adding before the WP2 sweep.
+- Still open from the plan review: a written definition of "hidden failure" (proposal: high error while the model's confidence stays within its clean-data range), and whether π³ may be cut if time runs out.
+- Session hiccups, no effect on the results:
+  - The first rented instance had only a 16 GB disk; it was destroyed and a 64 GB one rented. The guide already asks for ≥ 60 GB.
+  - `rsync -e ssh -p <PORT>` fails; the ssh command needs quotes: `-e "ssh -p <PORT>"`.
+  - Two warnings during the run are harmless: VGGT's `torch.cuda.amp.autocast` deprecation, and the Hugging Face hub asking for a token (downloads work without one).
+
+**Results: intrinsics modes** (medians over all 192 groups)
+
+| Mode | RRE ° | RTE ° | AUC@30 | ATE mm | AbsRel (view) | AbsRel (group) | 3D err cm | Focal err |
+|---|---|---|---|---|---|---|---|---|
+| undistorted | 0.50 | 2.82 | 0.924 | 5.5 | 4.5% | 4.7% | 9.4 | 3.2% |
+| raw (chosen) | 0.48 | 2.68 | 0.929 | 5.4 | 3.9% | 4.0% | 5.4 | 2.3% |
+
+**Results: raw mode per sequence** (medians over groups)
+
+| Sequence | Groups | RRE ° | RTE ° | AUC@30 | ATE mm | AbsRel (group) | Focal err |
+|---|---|---|---|---|---|---|---|
+| fr1_desk | 13 | 1.02 | 2.73 | 0.92 | 11.5 | 3.4% | 2.0% |
+| fr1_desk2 | 14 | 1.33 | 3.42 | 0.90 | 16.4 | 5.0% | 1.7% |
+| fr1_room | 33 | 1.05 | 5.90 | 0.82 | 15.0 | 4.7% | 1.7% |
+| fr1_xyz | 18 | 0.73 | 4.52 | 0.87 | 9.3 | 5.2% | 1.2% |
+| fr2_desk | 53 | 0.36 | 2.42 | 0.94 | 3.9 | 3.0% | 2.6% |
+| fr3_long_office_household | 61 | 0.37 | 1.83 | 0.95 | 4.2 | 4.0% | 3.1% |
+| **all** | 192 | 0.48 | 2.68 | 0.93 | 5.4 | 4.0% | 2.3% |
+
+- The handheld fr1 sequences (fast motion) are clearly harder than fr2/fr3. fr1_room is the hardest, with AUC@30 0.82.
+- Tails over all groups: `rre_max` 99th percentile 4.0° (max 4.5°); AUC@30 < 0.7 in only 7 groups (fr1_room 5, fr1_desk2 2); group AbsRel > 10% in 3 groups.
+- **Overlap predicts error even on clean data.** Spearman ρ with the worst pairwise ground-truth overlap: `rre_mean` −0.80, `scale_spread` −0.76, `abs_rel_group` −0.51, AUC@30 +0.48. The worst pair overlap predicts better than the worst overlap with the reference view (`rre_mean`: −0.80 vs −0.66).
+- Clean groups already span overlap 0.0–0.93 (worst pair, median 0.38). Per WP2 overlap bin: < 0.2: 59 groups, 0.2–0.4: 42, 0.4–0.7: 74, ≥ 0.7: 17. So the low bins can be filled from natural variation, but the high-overlap bin needs a smaller stride.
+
+**Next**
+- WP2: perturbation support in `load_group` (blur, distractor) and the overlap-binned manifests, including extra high-overlap groups with a smaller stride.
+- Relative 3D error and a stricter RTE baseline threshold, evaluated at the next GPU session.
+- Record our repo commit and a dirty flag in `run.json`.
+- GPU session 2: full VGGT sweep over the WP2 manifests, plus the WP1 re-run for the metric fixes.
+
 ## 2026-12-08 – GPU session 1 prepared
 
 **Done**
