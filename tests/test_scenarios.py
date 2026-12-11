@@ -7,6 +7,7 @@ from va4mr.data.scenarios import (
     blur_groups,
     distractor_groups,
     find_hard_distractor,
+    isolated_groups,
     make_rng,
     overlap_groups,
     select_bases,
@@ -131,3 +132,18 @@ def test_find_hard_distractor_rejects_overlapping_frames(fake_tum_pair):
     ts = [seq.frames[i].timestamp for i in (0, 1)]
     # every frame of the fake sequence sees the same plane, so nothing passes a strict threshold
     assert find_hard_distractor(seq, SequenceOverlap(seq), ts, make_rng(0, "x"), min_gap_s=0.2) is None
+
+
+def test_isolated_groups(fake_tum_pair):
+    a, _ = fake_tum_pair
+    seq = SequenceCache(a.parent)["fr3_fake"]
+    ov = SequenceOverlap(seq)
+    # every fake frame sees the same plane: nothing is isolated at a strict threshold
+    specs, stats = isolated_groups(seq, ov, size=3, strides=(1, 2), step=1)
+    assert specs == [] and stats["candidates"] == 0
+    # with the threshold above any overlap, every candidate counts as isolated
+    specs, stats = isolated_groups(seq, ov, size=3, strides=(1, 2), step=1, max_best=1.01, per_seq=3, max_shared=1)
+    assert 0 < len(specs) <= 3 and stats["selected"] == len(specs)
+    for s in specs:
+        assert s.scenario == "isolated" and s.info["n_isolated"] == 3
+        assert s.info["overlap_best_min"] < 1.01

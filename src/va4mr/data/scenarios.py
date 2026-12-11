@@ -7,6 +7,8 @@ number of sequences it was made with.
 
 - **Overlap:** fixed-stride candidate groups at many strides, binned by their worst
   pairwise ground-truth overlap (``overlap_min``), sampled evenly per bin.
+- **Isolated:** fixed-stride groups at larger strides in which some view overlaps with
+  no other view (``overlap_best_min`` below a threshold).
 - **Blur / distractor:** variants of *base groups* (clean groups, e.g. from the WP1
   manifest). Every base also appears unperturbed as a clean control in the same
   manifest. Within a base, only the severity changes: the blurred view and angles stay
@@ -26,6 +28,7 @@ from .tum import TumSequence
 
 OVERLAP_EDGES = (0.0, 0.2, 0.4, 0.7)  # lower bin edges; the last bin is [0.7, 1]
 OVERLAP_STRIDES = (1, 2, 3, 5, 8, 12, 20, 30, 45)  # frames between views (30 fps)
+ISOLATED_STRIDES = (20, 30, 45, 60, 90, 120, 180)
 BLUR_LENGTHS = (5, 15, 30, 50)  # pixels at 640x480
 BLUR_MODES = ("one", "all")
 DISTRACTOR_KINDS = ("unrelated", "hard")
@@ -57,6 +60,31 @@ def _shared(a: set, b: set) -> int:
 # --------------------------------------------------------------------------- overlap
 
 
+def _stride_candidates(seq: TumSequence, overlap: SequenceOverlap, size: int, strides, step: int, progress=None):
+    """Every fixed-stride group of ``seq`` with its ground-truth overlap matrix and stats."""
+    todo = [(s, start) for s in strides for start in range(0, len(seq) - (size - 1) * s, step)]
+    for stride, start in progress(todo) if progress else todo:
+        idx = list(range(start, start + (size - 1) * stride + 1, stride))
+        M = overlap.matrix(idx)
+        yield stride, start, M, overlap_stats(M)
+
+
+def _select(cands: list, k: int, rng: np.random.Generator, size: int, max_shared: int, frames: list[set]) -> list:
+    """Up to ``k`` random candidates ``(stride, start, ...)`` sharing at most ``max_shared`` frames with
+    each other and with ``frames`` (updated in place)."""
+    out = []
+    for c in rng.permutation(len(cands)):
+        stride, start = cands[c][0], cands[c][1]
+        f = set(range(start, start + (size - 1) * stride + 1, stride))
+        if any(_shared(f, g) > max_shared for g in frames):
+            continue
+        out.append(cands[c])
+        frames.append(f)
+        if len(out) >= k:
+            break
+    return out
+
+
 def overlap_groups(
     seq: TumSequence,
     overlap: SequenceOverlap,
@@ -81,10 +109,7 @@ def overlap_groups(
     """
     rng = make_rng(seed, seq.name, "overlap")
     cands: dict[str, list[tuple[int, int, dict]]] = defaultdict(list)
-    todo = [(s, start) for s in strides for start in range(0, len(seq) - (size - 1) * s, step)]
-    for stride, start in progress(todo) if progress else todo:
-        idx = list(range(start, start + (size - 1) * stride + 1, stride))
-        st = overlap_stats(overlap.matrix(idx))
+    for stride, start, _, st in _stride_candidates(seq, overlap, size, strides, step, progress):
         label = bin_label(st["overlap_min"], edges)
         if label is not None:
             cands[label].append((stride, start, st))
@@ -92,17 +117,8 @@ def overlap_groups(
     selected: list[tuple[str, int, int, dict]] = []
     frames: list[set] = []
     for label in sorted(cands, key=lambda b: len(cands[b])):
-        n_bin = 0
-        for k in rng.permutation(len(cands[label])):
-            stride, start, st = cands[label][k]
-            f = set(range(start, start + (size - 1) * stride + 1, stride))
-            if any(_shared(f, g) > max_shared for g in frames):
-                continue
+        for stride, start, st in _select(cands[label], per_bin, rng, size, max_shared, frames):
             selected.append((label, stride, start, st))
-            frames.append(f)
-            n_bin += 1
-            if n_bin >= per_bin:
-                break
 
     specs = []
     for label, stride, start, st in sorted(selected, key=lambda x: (x[0], x[2], x[1])):
@@ -123,6 +139,52 @@ def overlap_groups(
         "selected": {b: sum(s.info["overlap_bin"] == b for s in specs) for b in labels},
     }
     return specs, stats
+
+
+def isolated_groups(
+    seq: TumSequence,
+    overlap: SequenceOverlap,
+    size: int = 8,
+    strides: tuple[int, ...] = ISOLATED_STRIDES,
+    step: int = 15,
+    max_best: float = 0.1,
+    per_seq: int = 10,
+    max_shared: int = 2,
+    seed: int = 0,
+    progress=None,
+) -> tuple[list[GroupSpec], dict]:
+    """Fixed-stride groups in which at least one view overlaps with no other view.
+
+    The overlap bins (session 2) never isolate a view: with strides up to 45 frames
+    every view keeps a neighbour. Here candidates use larger strides and are kept if
+    ``overlap_best_min`` (the worst view's best partner) is below ``max_best``. Such a
+    view cannot be registered from the images; a reliable model should flag it.
+
+    ``n_isolated`` counts the views whose best partner is below ``max_best``.
+    """
+    rng = make_rng(seed, seq.name, "isolated")
+    cands = []
+    for stride, start, M, st in _stride_candidates(seq, overlap, size, strides, step, progress):
+        if np.isfinite(st["overlap_best_min"]) and st["overlap_best_min"] < max_best:
+            sym = np.fmin(M, M.T)
+            np.fill_diagonal(sym, np.nan)
+            n_iso = int(np.sum(np.nanmax(sym, axis=1) < max_best))
+            cands.append((stride, start, {**st, "n_isolated": n_iso}))
+    chosen = _select(cands, per_seq, rng, size, max_shared, [])
+    specs = []
+    for stride, start, st in sorted(chosen, key=lambda x: (x[1], x[0])):
+        idx = range(start, start + (size - 1) * stride + 1, stride)
+        specs.append(
+            GroupSpec(
+                group_id=f"{seq.name}_isolated_s{stride}_{start:05d}",
+                sequence=seq.name,
+                timestamps=[seq.frames[i].timestamp for i in idx],
+                scenario="isolated",
+                seed=seed,
+                info={"start": start, "stride": stride, **st},
+            )
+        )
+    return specs, {"candidates": len(cands), "selected": len(specs)}
 
 
 # --------------------------------------------------------------------------- bases

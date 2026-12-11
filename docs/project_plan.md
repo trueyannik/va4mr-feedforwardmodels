@@ -29,18 +29,23 @@ There is no fixed project statement this year: the VO project table on the page 
 
 ### Link to the course material
 
-Where possible, the method builds on algorithms from the lectures. This makes the report fit the course and gives classical, training-free reference checks for a learned model:
+Where possible, the method builds on algorithms from the lectures. This makes the report fit the course and gives classical, training-free reference checks for a learned model. Checked against the 2026 slides of L08–L10 on 11 Dec:
 
-| Our component | Lecture |
+| Our component | Lecture (exercise) |
 |---|---|
 | Camera model, intrinsics, (un)distortion, (un)projection | L02 Image formation, L03 Camera calibration |
-| SIFT matching for the epipolar check and input-only baseline | L05–L06 Point feature detectors |
-| Epipolar constraint, essential matrix, Sampson error | L07–L08 Multiple-view geometry 1–2 |
-| RANSAC (robust essential matrix / relative pose) | L09 Multiple-view geometry 3 |
-| Sim(3)/Umeyama alignment, reprojection consistency | L10 Multiple-view geometry 4 (BA) |
+| Motion-blur scenario (convolution with a line kernel); sharpness baseline (variance of the Laplacian) | L04 Filtering & edge detection |
+| SIFT detection, description and matching (ratio test) for the epipolar check and the input-only baseline | L05–L06 Point feature detectors (Ex. 04) |
+| Linear triangulation; cheirality check | L07 Multiple-view geometry 1 (Ex. 05) |
+| Epipolar constraint, essential and fundamental matrix, `E = K_j^T F K_i`, decomposition of E | L08 Multiple-view geometry 2 (Ex. 06) |
+| Normalised 8-point algorithm (Hartley), rank-2 enforcement, epipolar-line distance, nonlinear refinement | L08 (Ex. 06) |
+| RANSAC with the adaptive iteration count `k = log(1-p) / log(1-w^8)`; 8-point vs. 5-point RANSAC | L09 Multiple-view geometry 3 (Ex. 07) |
+| Trajectory evaluation (ATE after a similarity alignment); 3D–3D alignment (Arun '87; Umeyama adds the scale); reprojection error | L10 Multiple-view geometry 4 |
 | VGGT / π³ as learned multi-view geometry | L12b Deep learning |
 
-Because of this, the **epipolar check is promoted from "Should" to "Must"** in WP3. It is cheap (OpenCV SIFT + `findEssentialMat` with RANSAC), and it connects the project to the core of the course.
+Because of this, the **epipolar check is promoted from "Should" to "Must"** in WP3, and the **two-view reference is the course pipeline** (normalised 8-point + RANSAC + decomposition + cheirality, implemented in `va4mr.scores.image_scores`), with OpenCV's 5-point RANSAC as a comparison.
+
+Not on the slides: the **Sampson distance** used by the epipolar check. L08 lists four error measures (algebraic, directional, epipolar-line distance, reprojection error); Sampson is the standard first-order approximation of the reprojection error and is close to the epipolar-line distance. The report should say so in one sentence. Unused lectures: L11 (KLT), L12a (place recognition: related to distractor detection; our match-count baseline is the simplest version), L13 (VIO), L14 (event cameras).
 
 ## Design principles
 
@@ -139,7 +144,7 @@ Each scenario is a JSONL **manifest** (group id, sequence, timestamps, perturbat
 
 - **Failure classes for WP3/WP4:** distractor at position 0, and all-view blur ≥ 30 px. Clean groups and the clean controls are the negatives.
 - **Hidden failures exist:** with a distractor first, the poses break while the depth stays normal. 75% of the failing distractor groups keep their group AbsRel within the clean 90th percentile (blur: 14%). Proposed definition: AUC@30 < 0.7 with group AbsRel ≤ 6.5% (clean 90th percentile).
-- **Overlap gives graded difficulty, not failures:** rotation error and scale spread grow as overlap falls (ρ = −0.70), but 8-view groups at strides ≤ 45 always keep a neighbour for every view. To do: a small "isolated" set chosen by `overlap_best_min` < 0.1.
+- **Overlap gives graded difficulty, not failures:** rotation error and scale spread grow as overlap falls (ρ = −0.70), but 8-view groups at strides ≤ 45 always keep a neighbour for every view. Added (11 Dec): an "isolated" set (`make_scenarios.py isolated`, strides 20–180, `overlap_best_min` < 0.1), built and run in GPU session 3.
 - Under blur the focal length breaks first (error 2% → 46% at 50 px on all views).
 - Hard distractors exist for 22 of 52 bases (none in fr1_xyz and fr2_desk).
 
@@ -153,11 +158,27 @@ Higher score = more reliable. Each score is computed per view and per group.
 | Must | Depth vs. point-map self-consistency | unproject predicted depth with predicted cameras, then compare with the separate point head |
 | Must | Multi-view reprojection consistency | warp view i's predicted depth into view j, and take the fraction of pixels whose depths agree |
 | Must | Epipolar check (course: L06–L09) | Sampson error of SIFT matches under the predicted relative pose, i.e. the inlier ratio |
-| Should | Classical two-view reference (course: L08–L09) | angle between VGGT's relative pose and a SIFT + RANSAC essential-matrix estimate |
+| Should | Classical two-view reference (course: L07–L09) | angle between VGGT's relative pose and the course's normalised 8-point + RANSAC estimate from SIFT matches |
 | Could | Reference/subset stability | spread of relative poses across reference-frame swaps or leave-one-out runs |
 
 - **Baselines** to beat: random, and input-only heuristics (blur from variance of the Laplacian, SIFT match count).
 - **Combination:** a training-free rank average. Optionally, a logistic regression fit on dev and reported on held-out sequences, clearly labelled as calibration.
+
+**Implementation** (11 Dec, `va4mr.scores`, `scripts/compute_scores.py`): all must-haves, the two-view reference and the input-only baselines. Scores see only the prediction and the images. Columns keep their natural meaning; `GROUP_DIRECTIONS` / `VIEW_DIRECTIONS` give the orientation for WP4.
+
+| Score | Columns (group; per view without the suffix) | Notes |
+|---|---|---|
+| Confidence | `dconf_*`, `pconf_*`: mean, median, q10 of log-confidence; `*_view_min` | |
+| Depth vs. points | `dp_err_median` (relative to depth), `dp_agree` (< 5%), `dp_agree_view_min` | Scale-invariant |
+| Multi-view | `mv_agree` (agreement among overlapping pixels, 5% depth tolerance), `mv_agree_view_min`, `mv_support_min` (worst view's best confirming partner) | Same projection code as the ground-truth covisibility |
+| Epipolar | `epi_inlier` (Sampson < 3 px at model resolution, match-weighted), `epi_inlier_1px` / `_10px`, `epi_sampson` (median), `epi_inlier_view_min` | SIFT at model resolution, mutual NN + ratio 0.8, pairs with ≥ 15 matches |
+| Two-view reference | `ref_rot_err`, `ref_trans_err` (median angle to the course pipeline's pose: normalised 8-point RANSAC, 1 px epipolar-line distance, E from F, cheirality, Sampson refinement), `ref_rot_err_view_max`; `ref5_rot_err`, `ref5_trans_err` (OpenCV 5-point RANSAC, for comparison) | Noise floor on fr1_xyz with ground-truth poses: 1.3° / 5.8° (8-point) vs. 1.7° / 6.9° (5-point); also rises with blur |
+| Input-only | `in_sharpness_min` (log10 variance of the Laplacian), `in_matches_min` / `_mean` | Baselines |
+
+- **Checks with the oracle on real fr1_xyz:** with ground-truth poses, 84% of matches are epipolar inliers at 3 px (median Sampson 0.9 px); 1° rotation noise drops it to 14% at 2 px, 2° to 5%. Multi-view agreement and the two-view reference degrade steadily with noise.
+- **Known blind spot:** pose errors that move points along their epipolar lines (e.g. rotation about the vertical axis with a sideways baseline) barely change the epipolar score; the multi-view score still sees them.
+- **8-point vs. 5-point reference** (fr1_xyz, 164 pairs, ground-truth poses): without refinement the 8-point pipeline is worse (median 1.8° rotation, 15° translation direction vs. 1.4° / 7.3°). The refinement brings it to 1.2° / 6.7°, but its tail stays heavier (90th percentile rotation 7° vs. 3.5°). Both are kept; WP4 reports which one separates failures better. The 8-point algorithm is degenerate for planar scenes (the rendered-plane test uses the 5-point columns).
+- Runtime: about 2.5 s per 8-view group on one core (the 8-point RANSAC with refinement takes ~80 ms per pair).
 
 ## WP4: Failure-detection evaluation
 
@@ -184,9 +205,9 @@ Thursdays 10 and 17 Dec still have VAMR lectures (8:00–9:45, L13 visual-inerti
 | Tue 8 – Thu 10 Dec | WP1 foundations: deps, TUM loader, geometry, metrics, OracleModel, unit tests | Oracle check on real fr1_xyz gives zero error ✅ |
 | Fri 11 – Sun 13 Dec | **GPU session 1** ([guide](gpu_session.md)): verify the VGGT adapter, clean baseline in both intrinsics modes, choose the mode; start WP2 manifests | **WP1 baseline numbers exist** ✅ (session 1 ran on 8 Dec; WP2 code and manifest generator ready 11 Dec) |
 | Mon 14 – Tue 15 Dec | **GPU session 2** (`run_wp2_sweep.sh`): WP2 manifests and the full VGGT sweep | WP2 result tables in `results/wp2/` ✅ (session 2 ran on 11 Dec) |
-| Wed 16 – Thu 17 Dec | WP3 must-have scores (incl. epipolar check), input-only baselines | Scores for all groups |
+| Wed 16 – Thu 17 Dec | WP3 must-have scores (incl. epipolar check), input-only baselines; **GPU session 3** (`run_wp3_scores.sh`) | Scores for all groups (code ready 11 Dec; session 3 can run any time) |
 | Fri 18 Dec | WP4 first pass; π³ adapter; **report skeleton** (section headings, figure list, Method draft) | |
-| Sat 19 – Sun 20 Dec | **GPU session 3**: π³ sweep (+ stability passes); finish WP4 | |
+| Sat 19 – Sun 20 Dec | **GPU session 4**: π³ sweep (+ stability passes); finish WP4 | |
 | **Mon 21 Dec** | **Experiment freeze.** Only figures and analysis from here. Commit manifests and result tables | |
 | Tue 22 – Thu 24 Dec | Figures, 8-page report, supplementary, README "Reproducing the results", implementation log | **Team target: report + repo complete** |
 | Fri 25 – Sat 26 Dec | Proofreading, reproduce from a fresh clone, fixes only. No new experiments. E-mail the report + repo link to the exercise assistants | **Hard cutoff: submitted by Sat 26 Dec** |

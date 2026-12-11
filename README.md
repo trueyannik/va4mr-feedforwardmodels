@@ -18,7 +18,7 @@ Comparing predicted geometry with ground truth shows which conditions cause larg
 |----|-------|------|--------|
 | WP1 | Baseline evaluation | Run a pretrained VGGT model on short RGB-D image groups and evaluate pose and depth against ground truth. | Done |
 | WP2 | Controlled failure scenarios | Build multi-view challenges by varying overlap and adding motion blur or distractor images. | Done (sweep on 11 Dec; open: a small isolated-overlap set) |
-| WP3 | Reliability estimation | Implement reliability scores from the model's confidence output and cross-view geometric agreement. | Not started |
+| WP3 | Reliability estimation | Implement reliability scores from the model's confidence output and cross-view geometric agreement. | In progress: scores implemented, GPU session 3 pending |
 | WP4 | Failure detection evaluation | Measure how well the scores flag high-error predictions: AUROC, error–coverage curves and failure-case visualizations. | Not started |
 
 Update the status column when a work package starts or finishes. The detailed roadmap, schedule and design decisions are in the [project plan](docs/project_plan.md).
@@ -111,7 +111,16 @@ python scripts/scenario_table.py outputs/eval/oracle_r0_t0_d0__blur_fr1_xyz
 
 The perturbation format is documented in `src/va4mr/data/perturb.py`, the sampling in `src/va4mr/data/scenarios.py`.
 
-**On a rented GPU:** [docs/gpu_session.md](docs/gpu_session.md) walks through a full session. In short: `scripts/vast_setup.sh` installs everything and downloads the data, then a run script produces the results in `results/`: `scripts/run_wp1_baseline.sh` (WP1 baseline) or `scripts/run_wp2_sweep.sh` (WP2 scenarios).
+**Reliability scores (WP3).** `scripts/compute_scores.py` computes training-free scores from the predictions and the input images (confidence, depth vs. point map, multi-view consistency, SIFT epipolar check, classical two-view reference with the course's normalised 8-point + RANSAC, input-only baselines). It writes `scores_groups.csv` / `scores_views.csv`; write them into the evaluation folder of the same predictions so `scenario_table.py` shows errors and scores side by side:
+
+```bash
+python scripts/compute_scores.py --manifest outputs/manifests/blur_fr1_xyz.jsonl --model oracle --rot-deg 1 \
+    --out outputs/eval/oracle_r0_t0_d0__blur_fr1_xyz
+```
+
+Score definitions are in `src/va4mr/scores/`; `va4mr.scores.GROUP_DIRECTIONS` says for each score whether higher or lower means more reliable.
+
+**On a rented GPU:** [docs/gpu_session.md](docs/gpu_session.md) walks through a full session. In short: `scripts/vast_setup.sh` installs everything and downloads the data, then a run script produces the results in `results/`: `scripts/run_wp1_baseline.sh` (WP1 baseline), `scripts/run_wp2_sweep.sh` (WP2 scenarios) or `scripts/run_wp3_scores.sh` (WP3 scores).
 
 ## Team workflow
 

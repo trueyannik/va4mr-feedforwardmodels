@@ -5,6 +5,10 @@ Examples:
     python scripts/make_scenarios.py overlap --sequences fr1_xyz fr1_desk \
         --out results/manifests/wp2_overlap.jsonl
 
+    # isolated: larger strides, keep groups in which some view overlaps no other view
+    python scripts/make_scenarios.py isolated --sequences fr1_room fr2_desk \
+        --out results/manifests/wp2_isolated.jsonl
+
     # blur / distractor: variants of base groups taken from the WP1 manifest
     python scripts/make_scenarios.py blur --bases results/manifests/wp1_clean.jsonl \
         --out results/manifests/wp2_blur.jsonl
@@ -32,11 +36,13 @@ from va4mr.data.scenarios import (
     BLUR_MODES,
     DISTRACTOR_KINDS,
     DISTRACTOR_POSITIONS,
+    ISOLATED_STRIDES,
     OVERLAP_EDGES,
     OVERLAP_STRIDES,
     UNRELATED_POOL,
     blur_groups,
     distractor_groups,
+    isolated_groups,
     overlap_groups,
     select_bases,
 )
@@ -54,6 +60,20 @@ def _overlap_worker(name: str, args: argparse.Namespace, position: int):
     return overlap_groups(
         seq, SequenceOverlap(seq), size=args.size, strides=tuple(args.strides), step=args.step,
         edges=tuple(args.edges), per_bin=args.per_bin, max_shared=args.max_shared, seed=args.seed,
+        progress=progress,
+    )
+
+
+def _isolated_worker(name: str, args: argparse.Namespace, position: int):
+    seqs = SequenceCache(args.data_root)
+    seq = seqs[name]
+
+    def progress(it):
+        return tqdm(it, desc=f"isolated {name}", position=position, leave=False, disable=None)
+
+    return isolated_groups(
+        seq, SequenceOverlap(seq), size=args.size, strides=tuple(args.strides), step=args.step,
+        max_best=args.max_best, per_seq=args.per_seq, max_shared=args.max_shared, seed=args.seed,
         progress=progress,
     )
 
@@ -83,6 +103,18 @@ def cmd_overlap(args: argparse.Namespace) -> tuple[list, dict]:
     for name, st in stats.items():
         cells = "  ".join(f"{b}: {st['candidates'][b]:4d}/{st['selected'][b]:2d}" for b in st["candidates"])
         print(f"  {name:28s} {cells}")
+    return specs, stats
+
+
+def cmd_isolated(args: argparse.Namespace) -> tuple[list, dict]:
+    with ProcessPoolExecutor(max_workers=args.workers) as ex:
+        futures = [ex.submit(_isolated_worker, name, args, k) for k, name in enumerate(args.sequences)]
+        specs, stats = [], {}
+        for name, f in zip(args.sequences, futures):
+            s, st = f.result()
+            specs += s
+            stats[name] = st
+            print(f"isolated {name}: {st['candidates']} candidates, {st['selected']} selected")
     return specs, stats
 
 
@@ -141,6 +173,17 @@ def main() -> None:
     p.add_argument("--per-bin", type=int, default=10, help="groups per bin and sequence")
     p.add_argument("--max-shared", type=int, default=2, help="frames two selected groups may share")
     p.set_defaults(func=cmd_overlap)
+
+    p = sub.add_parser("isolated", help="groups in which some view overlaps no other view")
+    common(p)
+    p.add_argument("--sequences", nargs="+", required=True)
+    p.add_argument("--size", type=int, default=8)
+    p.add_argument("--strides", type=int, nargs="+", default=list(ISOLATED_STRIDES))
+    p.add_argument("--step", type=int, default=15, help="frames between candidate starts")
+    p.add_argument("--max-best", type=float, default=0.1, help="isolated: best partner's overlap below this")
+    p.add_argument("--per-seq", type=int, default=10, help="groups per sequence")
+    p.add_argument("--max-shared", type=int, default=2, help="frames two selected groups may share")
+    p.set_defaults(func=cmd_isolated)
 
     p = sub.add_parser("blur", help="synthetic motion blur on base groups")
     common(p)

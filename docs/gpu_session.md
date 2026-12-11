@@ -6,6 +6,7 @@ How to run model inference on a rented GPU. Every session follows the same steps
 |---|---|---|---|---|---|
 | 1 | `scripts/run_wp1_baseline.sh` | WP1 baseline: VGGT on clean TUM groups, both intrinsics modes | ~1 h | ≥ 60 GB | Done (8 Dec) |
 | 2 | `scripts/run_wp2_sweep.sh` | WP2 sweep: VGGT on the overlap, blur and distractor scenarios, plus the WP1 groups again with the updated metrics | ~1.5 h | **≥ 80 GB** | Done (11 Dec, 50 min run) |
+| 3 | `scripts/run_wp3_scores.sh` | WP3: VGGT on all scenarios again (plus the new isolated-overlap set), errors and reliability scores from the same predictions | ~1.5 h | **≥ 80 GB** | Next |
 
 ## At a glance
 
@@ -55,10 +56,10 @@ vast.ai sessions usually start inside `tmux`, so a dropped connection does not s
 tmux new -s gpu
 ```
 
-Then clone the branch to run (session 2: `feature/wp2-scenarios`, or `main` once it is merged):
+Then clone the branch to run (session 3: `feature/wp3-scores`, or `main` once it is merged):
 
 ```bash
-cd /workspace && git clone -b feature/wp2-scenarios https://github.com/trueyannik/va4mr-feedforwardmodels.git && cd va4mr-feedforwardmodels
+cd /workspace && git clone -b feature/wp3-scores https://github.com/trueyannik/va4mr-feedforwardmodels.git && cd va4mr-feedforwardmodels
 ```
 
 ## 3. Set up (~15 min)
@@ -76,6 +77,22 @@ The script:
 ## 4. Run
 
 All run scripts stop at the first failure, log everything to `session.log` in their results folder, and are safe to re-run: finished manifests and predictions are skipped.
+
+### Session 3: WP3 scores (~1 h)
+
+```bash
+bash scripts/run_wp3_scores.sh
+```
+
+| Stage | What happens | Fails if |
+|---|---|---|
+| 1. Tests | As in session 2 | A convention bug |
+| 2. Data | Downloads anything missing | |
+| 3. Manifests | Reuses the committed WP1/WP2 manifests. Builds `results/manifests/wp2_isolated.jsonl` if missing: fixed-stride groups at strides 20–180 in which some view overlaps no other view (`overlap_best_min` < 0.1), up to 10 per sequence. Prints the candidates per sequence; fr1_xyz has none | A committed manifest is missing |
+| 4. Per scenario | Inference → `evaluate.py` (errors) → `compute_scores.py` (reliability scores, all CPU cores, a few minutes) → `results/wp3/vggt_<scenario>/` with `groups.csv`, `views.csv`, `scores_groups.csv`, `scores_views.csv`. An empty manifest (no isolated groups at all) is skipped | |
+| 5. Tables | Errors and score medians per scenario level | |
+
+Errors and scores come from the same predictions, so WP4 can join them on `group_id` (and `view`). Session 2's `results/wp2/` stays as the WP2 record.
 
 ### Session 2: WP2 sweep (~1 h)
 
@@ -106,6 +123,11 @@ The tables at the end of the run can be printed again at any time:
 ```bash
 python3 scripts/scenario_table.py results/wp2/vggt_clean results/wp2/vggt_overlap results/wp2/vggt_blur results/wp2/vggt_distractor
 ```
+
+Session 3:
+- **Errors match session 2:** `results/wp3/vggt_<scenario>/groups.csv` should reproduce `results/wp2/` up to GPU nondeterminism (session 2: ≤ 0.03° RRE between boxes).
+- **Isolated set:** how many groups each sequence produced. If almost none, note it; the hard-distractor groups are the fallback (an unseen frame of the same room with a known pose).
+- **Scores react:** in the score table, the failing levels (distractor first, all-view blur ≥ 30 px) should show lower `epi_inlier` / `mv_agree` and higher `ref_rot_err` than their clean controls. The input-only columns (`in_matches_min`, `in_sharpness_min`) drop with blur by construction.
 
 Session 2:
 - **Clean re-run vs. WP1:** `results/wp2/vggt_clean` must reproduce the WP1 raw medians (RRE 0.48°, AUC@30 0.93, AbsRel 4.0%) up to GPU nondeterminism. RTE will be lower: pairs under 5 cm no longer count. A large difference means the setup changed, not the model.
