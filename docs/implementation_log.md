@@ -24,6 +24,49 @@ Entry template (copy above the latest entry):
 -
 -->
 
+## 2026-12-11 – WP2 scenarios ready for GPU session 2
+
+**Done**
+- New branch `feature/wp2-scenarios`, based on `feature/wp1-baseline` (`main` does not have WP1 yet).
+- `va4mr.data.perturb`: motion blur (linear kernel, bilinear splat, any length and angle) and distractor insertion. `load_group` applies the perturbations from `GroupSpec.perturbation` (one dict or a list) in order.
+- `GroupData.view_info`: per view the sequence, timestamp and perturbation labels (`is_distractor`, `blur_px`, ...). `views.csv` now carries them, so WP3/WP4 get per-view labels for free.
+- `va4mr.data.scenarios` and `scripts/make_scenarios.py` (`overlap`, `blur`, `distractor` subcommands; one process per sequence). Design in the [plan](project_plan.md#wp2-controlled-failure-scenarios).
+- Overlap code: `overlap_matrix` / `overlap_stats` (new `overlap_best_min`), and `SequenceOverlap`, which memoises depth maps and pairs to search many candidate groups quickly (fr1_xyz: 419 candidates in 21 s).
+- Metric changes from the WP1 analysis:
+  - RTE baseline threshold 2 → 5 cm (default in `evaluate_group`, `pose_metrics`, and `evaluate.py --min-baseline`). On the fr1_xyz test group, 25 of 28 pairs still get an RTE.
+  - `pt_err_rel`: median 3D error / median ground-truth depth, per group and per view.
+- `run.json` and the new `eval.json` record our repo commit and a dirty flag (uncommitted changes under `src/`, `scripts/`, `pyproject.toml`; results files don't count).
+- `OracleModel` handles distractors: the gauge follows the first evaluated view, and views without a ground-truth pose get the identity.
+- `scripts/scenario_table.py`: errors per scenario level (overlap bin, blur mode × length, distractor kind × position).
+- `scripts/run_wp2_sweep.sh` for GPU session 2: tests → data → WP2 manifests → inference + evaluation of clean (WP1 manifest, new metrics), overlap, blur and distractor → tables. The [GPU guide](gpu_session.md) now covers both sessions; `vast_setup.sh` also downloads the distractor pool.
+- Tests: 37 pass locally (16 new: blur kernel and image, blur and distractor loading, oracle with a distractor at positions 0 and 2, manifest round-trip, overlap stats, overlap sampling, base selection, blur and distractor variants). New real-VGGT smoke test on a blurred 9-view group with a distractor (runs on the GPU box; its body passes locally with the oracle in place of VGGT).
+
+**Decisions**
+- **Distractors are inserted, not swapped in:** the 8 true views are exactly the clean control's, so any change in error is due to the distractor. The model sees 9 views.
+- **Hard distractor = same sequence, no ground-truth overlap** (< 0.05 with every group view, both directions, ≥ 3 s away). Same room, lighting and camera, but nothing to match geometrically. A distractor from another sequence has no ground-truth pose (NaN), because each sequence has its own world frame.
+- **Unrelated pool:** three small fr3 scenes that look nothing like the offices (1.2 GB): `fr3_cabinet`, `fr3_structure_texture_far`, `fr3_nostructure_texture_far`.
+- **Single-view blur never hits the reference view 0**, so blur and reference effects are not mixed. The reference effect is measured with distractor position 0 vs. the middle.
+- **Severity is the only variable within a base group:** the same blurred view and angles for every length, the same distractor frame at both positions. All random choices are stored in the manifest, seeded per base group (not per run), so adding sequences does not change existing groups.
+- **Bases:** from the WP1 manifest with no shared frames (52 groups). Fewer than 10 for fr1_xyz/desk/desk2, which are short; independence matters more than count here.
+- **Manifests are built on the GPU box**, which has all sequences. Locally there is only fr1_xyz (7.6 GB disk free), which was used to check everything.
+- Blur in sRGB space, like ImageNet-C, rather than in linear light.
+
+**Issues / open questions**
+- WP3 needs predictions, which stay on the box (~26 MB per group, ~30 GB for session 2). Options: copy back one dev sequence (the guide has an rsync filter for `fr1_desk_*`), compute the scores on the box, or re-run inference when needed (minutes). To decide before WP3 starts on 16 Dec.
+- Hard-distractor availability on the other sequences is unknown until the box builds the manifest. The guide says how to relax the threshold if most bases get none.
+- The lowest overlap bin (< 0.2) on fr1_xyz still has `overlap_best_min` ≈ 0.65: every view has a good partner. Sequences with more motion (fr1_room, fr2_desk) should reach real isolation; check the bins after session 2.
+- Still open: a written definition of "hidden failure", and whether π³ may be cut.
+
+**Results** (laptop, fr1_xyz only, oracle)
+- Overlap manifest for fr1_xyz: 40 groups, 10 per bin. Median `overlap_min` per bin: 0.07 / 0.31 / 0.57 / 0.88.
+- Oracle without noise on overlap, blur and distractor manifests (148 groups): every error ≤ 3e-8, including with a distractor at position 0. With 2° rotation and 5% depth noise: RRE 2.5°, AbsRel 4.0%, as in WP1.
+- Blur of 5/15/30/50 px checked visually on one fr1_xyz view: 5 px is barely visible, 50 px removes most texture.
+
+**Next**
+- Merge WP1 into `main` (review), then this branch.
+- GPU session 2: `bash scripts/run_wp2_sweep.sh` ([guide](gpu_session.md)). Commit `results/manifests/wp2_*` and `results/wp2/`.
+- WP3 must-have scores on the session-2 predictions.
+
 ## 2026-12-08 – GPU session 1: WP1 baseline
 
 **Done**

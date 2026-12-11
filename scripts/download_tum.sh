@@ -6,6 +6,8 @@
 #
 # Sequence sizes (compressed): fr1_xyz 0.45 GB, fr1_desk 0.34 GB, fr1_desk2 0.35 GB,
 # fr1_room 0.78 GB, fr2_desk 1.9 GB, fr3_long_office_household 1.5 GB.
+# WP2 distractor pool: fr3_cabinet 0.51 GB, fr3_structure_texture_far 0.52 GB,
+# fr3_nostructure_texture_far 0.21 GB.
 set -euo pipefail
 
 DATA_ROOT="${DATA_ROOT:-data/tum_rgbd}"

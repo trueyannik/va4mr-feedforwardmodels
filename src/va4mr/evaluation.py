@@ -14,12 +14,14 @@ def evaluate_group(
     group: GroupData,
     min_depth: float = 0.1,
     max_depth: float = 10.0,
-    min_baseline: float = 0.02,
+    min_baseline: float = 0.05,
 ) -> tuple[dict, list[dict]]:
     """Pose, depth and 3D point metrics for one group.
 
     Only views with ``group.eval_mask`` count (distractor views are excluded). Ground
-    truth is brought to model resolution with ``pred.transform``.
+    truth is brought to model resolution with ``pred.transform``. Pairs with a
+    ground-truth baseline below ``min_baseline`` metres get no translation error: on
+    the WP1 baseline, pairs 2-5 cm apart had 30-60° RTE even for good reconstructions.
 
     Returns:
         (group row, list of per-view rows) ready for a pandas DataFrame.
@@ -55,6 +57,7 @@ def evaluate_group(
         **depth_sum,
         **pt_sum,
         "focal_err": float(focal_err[m].mean()),
+        "n_views_model": int(group.size),
     }
 
     views = []
@@ -63,7 +66,7 @@ def evaluate_group(
         r = {
             "group_id": spec.group_id,
             "view": v,
-            "timestamp": spec.timestamps[v],
+            **group.view_info[v],  # sequence, timestamp, perturbation labels
             "is_eval": bool(m[v]),
             "focal_err": float(focal_err[v]),
         }

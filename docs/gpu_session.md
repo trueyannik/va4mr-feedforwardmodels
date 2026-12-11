@@ -1,18 +1,21 @@
 # GPU session guide (vast.ai)
 
-How to run model inference on a rented GPU. Session 1 produces the **WP1 baseline**: VGGT on clean TUM groups, evaluated against ground truth.
+How to run model inference on a rented GPU. Every session follows the same steps; only the run script in step 4 changes.
 
-**Time:** about 1 hour in total (setup ~15 min, run ~30 min, copying back ~5 min).
+| Session | Run script | Produces | Time | Disk | Status |
+|---|---|---|---|---|---|
+| 1 | `scripts/run_wp1_baseline.sh` | WP1 baseline: VGGT on clean TUM groups, both intrinsics modes | ~1 h | ≥ 60 GB | Done (8 Dec) |
+| 2 | `scripts/run_wp2_sweep.sh` | WP2 sweep: VGGT on the overlap, blur and distractor scenarios, plus the WP1 groups again with the updated metrics | ~1.5 h | **≥ 80 GB** | Next |
 
-## Session 1 at a glance
+## At a glance
 
 | Step | Where | Command / action |
 |---|---|---|
 | 0 | laptop | Push the branch you want to run |
-| 1 | vast.ai | Rent a 24 GB GPU with ≥ 60 GB disk |
+| 1 | vast.ai | Rent a 24 GB GPU with enough disk (table above) |
 | 2 | box | `git clone` the branch |
 | 3 | box | `bash scripts/vast_setup.sh` |
-| 4 | box | `bash scripts/run_wp1_baseline.sh` |
+| 4 | box | the session's run script |
 | 5 | box | Check the numbers |
 | 6 | laptop | `rsync` `results/` back and commit it |
 | 7 | vast.ai | **Destroy** the instance |
@@ -31,10 +34,10 @@ The repository is public, so the box needs no GitHub credentials. Don't forward 
 
 On [vast.ai](https://cloud.vast.ai/create/):
 
-- **GPU:** 1× RTX 3090, RTX 4090, A5000 or better, with **≥ 24 GB VRAM**. VGGT-1B with 8 views needs far less, but 24 GB leaves room for 16-view groups and π³ later.
+- **GPU:** 1× RTX 3090, RTX 4090, A5000 or better, with **≥ 24 GB VRAM**. VGGT-1B with 8–9 views needs far less, but 24 GB leaves room for 16-view groups and π³ later.
 - **Template:** PyTorch, with CUDA 12 and PyTorch ≥ 2.3.
-- **Disk:** **≥ 60 GB**. That covers the checkpoint (5 GB), six TUM sequences (~6 GB), predictions for both runs (~10 GB) and the pip cache.
-- **Network:** ≥ 500 Mbit/s down. About 11 GB of data and weights get downloaded.
+- **Disk:** see the table above. Session 2 keeps predictions for about 1,140 groups (~26 MB each, ~30 GB), plus the checkpoint (5 GB), the TUM data (6.5 GB) and the pip cache. In session 1, a 64 GB instance had 58 GB free after setup.
+- **Network:** ≥ 500 Mbit/s down. About 12 GB of data and weights get downloaded.
 
 Billing runs per hour from start to **destroy**; a stopped instance still pays for storage.
 
@@ -49,13 +52,13 @@ ssh -p <PORT> root@<HOST>
 vast.ai sessions usually start inside `tmux`, so a dropped connection does not stop a running job (reconnect, then `tmux attach`). If the prompt is not inside tmux, start one first:
 
 ```bash
-tmux new -s wp1
+tmux new -s gpu
 ```
 
-Then clone the branch:
+Then clone the branch to run (session 2: `feature/wp2-scenarios`, or `main` once it is merged):
 
 ```bash
-cd /workspace && git clone -b feature/wp1-baseline https://github.com/trueyannik/va4mr-feedforwardmodels.git && cd va4mr-feedforwardmodels
+cd /workspace && git clone -b feature/wp2-scenarios https://github.com/trueyannik/va4mr-feedforwardmodels.git && cd va4mr-feedforwardmodels
 ```
 
 ## 3. Set up (~15 min)
@@ -68,44 +71,65 @@ The script:
 - installs the missing system libraries (git, curl, tmux, and libGL/glib for OpenCV);
 - runs `pip install -e ".[model,dev]"`, which installs VGGT pinned to a fixed commit;
 - checks that PyTorch sees the GPU;
-- downloads the six WP1 sequences (5.3 GB) into `data/tum_rgbd/`.
+- downloads the six evaluation sequences and the three fr3 scenes used as unrelated distractors (6.5 GB) into `data/tum_rgbd/`.
 
-## 4. Run the WP1 baseline (~30 min)
+## 4. Run
+
+All run scripts stop at the first failure, log everything to `session.log` in their results folder, and are safe to re-run: finished manifests and predictions are skipped.
+
+### Session 2: WP2 sweep (~1 h)
+
+```bash
+bash scripts/run_wp2_sweep.sh
+```
+
+| Stage | What happens | Fails if |
+|---|---|---|
+| 1. Tests | All unit tests, then the real VGGT tests: preprocessing identical to VGGT's loader, one clean fr1_xyz group within loose bounds, and one blurred 9-view group with a distractor | A convention bug, or perturbed groups don't run |
+| 2. Data | Downloads anything `vast_setup.sh` did not (skips existing sequences) | |
+| 3. Manifests (CPU, ~5 min) | `make_scenarios.py` writes `results/manifests/wp2_{overlap,blur,distractor}.jsonl`, each with a `.meta.json` (arguments, counts per bin, code version). **Overlap:** fixed-stride candidates at strides 1–45 frames, binned by worst-pair ground-truth overlap (< 0.2, 0.2–0.4, 0.4–0.7, ≥ 0.7), up to 10 groups per bin and sequence. **Blur and distractor:** the same 52 base groups from the WP1 manifest (no shared frames), each with a clean control. Blur: 5/15/30/50 px on one non-reference view or on all views. Distractor: one unrelated fr3 frame, or a frame of the same sequence that no group view sees ("hard"), inserted first or in the middle | Missing data |
+| 4. Inference + evaluation | Raw intrinsics (the default since session 1). `clean` re-runs the WP1 manifest with the new metrics (`pt_err_rel`, 5 cm RTE baseline) → `results/wp2/vggt_{clean,overlap,blur,distractor}/` | |
+| 5. Tables | Median errors per scenario level (`scenario_table.py`) | |
+
+### Session 1: WP1 baseline (done)
 
 ```bash
 bash scripts/run_wp1_baseline.sh
 ```
 
-| Stage | What happens | Fails if |
-|---|---|---|
-| 1. Tests | All unit tests. Then on the GPU: our preprocessing must match VGGT's `load_and_preprocess_images` exactly, and one fr1_xyz group must stay within loose error bounds (RRE < 5°, RTE < 30°). The first model load downloads the 5 GB checkpoint | A pose convention, resolution or intrinsics bug |
-| 2. Manifest | Clean groups: 8 views, stride 10 frames (0.33 s), a new group every 40 frames, ~200 groups over 6 sequences, with ground-truth overlap per group → `results/manifests/wp1_clean.jsonl` | Missing data |
-| 3. Inference + evaluation | Runs twice: **undistorted** (fr1/fr2 undistorted, calibrated K) and **raw** (raw fr1/fr2 images, ROS default K, as TUM recommends; the default since session 1) → `results/wp1_baseline/vggt_{undistorted,raw}/` | |
-| 4. Comparison | Median of each metric per sequence, both modes side by side | |
-
-The script stops at the first failure, and the whole output is logged to `results/wp1_baseline/session.log`. It is safe to re-run: finished predictions are skipped.
+Tests → manifest of 192 clean groups (`results/manifests/wp1_clean.jsonl`) → inference and evaluation in both intrinsics modes (`results/wp1_baseline/vggt_{undistorted,raw}/`) → side-by-side comparison. The results and the intrinsics decision are in the [implementation log](implementation_log.md).
 
 ## 5. Check the numbers
 
-The comparison at the end of step 4 prints one table per metric. It can be shown again at any time:
+The tables at the end of the run can be printed again at any time:
 
 ```bash
-python3 scripts/compare_eval.py results/wp1_baseline/vggt_undistorted results/wp1_baseline/vggt_raw
+python3 scripts/scenario_table.py results/wp2/vggt_clean results/wp2/vggt_overlap results/wp2/vggt_blur results/wp2/vggt_distractor
 ```
 
+Session 2:
+- **Clean re-run vs. WP1:** `results/wp2/vggt_clean` must reproduce the WP1 raw medians (RRE 0.48°, AUC@30 0.93, AbsRel 4.0%) up to GPU nondeterminism. RTE will be lower: pairs under 5 cm no longer count. A large difference means the setup changed, not the model.
+- **Manifests:** the step 3 output lists candidates and selected groups per overlap bin and sequence, and the bases without a hard distractor. fr1_xyz has none (the camera always sees the same desk). If most sequences have none, see troubleshooting.
+- **Plausibility:** errors should grow as overlap falls and as blur gets longer, and the clean controls (`blur_px` 0, distractor kind `none`) should match the clean run. If blurring all views by 50 px changes nothing, check that the perturbation was applied (`blur_px` in `views.csv`).
+
+Session 1:
 - **Sanity:** fr1_xyz is the easiest sequence and should have the lowest errors. A translation error (`rte_mean`) near 90° or more for every sequence points to a convention bug, not a model failure.
 - **Control:** the fr3 rows must be (almost) identical in both modes, because fr3 images are already undistorted.
-- **Intrinsics decision:** for fr1/fr2, compare `focal_err`, `rre_mean`, `rte_mean`, `abs_rel` and `pt_err_median` between the two modes. Use the mode with clearly lower errors for the rest of the project. If the difference is negligible, use **raw**, which is TUM's recommendation and needs no extra processing. Record the decision in the implementation log.
 
 ## 6. Copy the results back (laptop)
 
-`results/` is small (manifests, CSV tables, `run.json`, log) and is meant to be committed. Run this on the laptop, from the repo root:
+`results/` is small (manifests, CSV tables, `run.json`, `eval.json`, log) and is meant to be committed. Run this on the laptop, from the repo root:
 
 ```bash
 rsync -avz -e "ssh -p <PORT>" root@<HOST>:/workspace/va4mr-feedforwardmodels/results/ results/
 ```
 
-The predictions in `outputs/preds/` stay on the box. Re-running inference takes minutes, so they are regenerated whenever a later session needs them.
+The predictions in `outputs/preds/` stay on the box. Re-running inference takes minutes, so they are regenerated whenever a later session needs them. To develop the WP3 scores on the laptop, copy back only the predictions of one dev sequence. Check the size first (`du -ch outputs/preds/*/fr1_desk_* | tail -1` on the box), then:
+
+```bash
+rsync -avz -e "ssh -p <PORT>" --include='*/' --include='fr1_desk_*' --include='run.json' --exclude='*' \
+    root@<HOST>:/workspace/va4mr-feedforwardmodels/outputs/preds/ outputs/preds/
+```
 
 ## 7. Destroy the instance
 
@@ -118,6 +142,8 @@ On the vast.ai console, click **Destroy**, not *Stop*. Then commit `results/` on
 | `ImportError: libGL.so.1` | `apt-get install -y libgl1 libglib2.0-0` (the setup script normally does this) |
 | `pip` says *externally-managed-environment* | `python3 -m venv --system-site-packages .venv && source .venv/bin/activate`, then re-run the setup |
 | Checkpoint download is slow or fails | Download it separately with `huggingface-cli download facebook/VGGT-1B model.safetensors config.json`, then re-run |
-| `CUDA out of memory` | Should not happen with 8 views on 24 GB. Check `nvidia-smi` for other processes, or rent a larger GPU |
-| `test_vggt_on_fr1_xyz` fails | Don't run the full baseline. Copy `results/wp1_baseline/session.log` back; the printed metrics show what is off |
-| Connection dropped | Reconnect and `tmux attach`. If the job stopped, re-run `bash scripts/run_wp1_baseline.sh`; finished work is skipped |
+| `CUDA out of memory` | Should not happen with 8–9 views on 24 GB. Check `nvidia-smi` for other processes, or rent a larger GPU |
+| `test_vggt_on_fr1_xyz` or `test_vggt_on_perturbed_group` fails | Don't run the sweep. Copy the `session.log` back; the printed metrics show what is off |
+| Most bases have no hard distractor | Delete `results/manifests/wp2_distractor.jsonl` and its `.meta.json`, relax the threshold (`make_scenarios.py distractor ... --max-overlap 0.1`), and note it in the implementation log. Then re-run the script; finished work is skipped |
+| `rsync -e ssh -p <PORT>` fails | Quote the ssh command: `-e "ssh -p <PORT>"` |
+| Connection dropped | Reconnect and `tmux attach`. If the job stopped, re-run the script; finished work is skipped |

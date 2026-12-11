@@ -5,12 +5,14 @@
 #   SEQUENCES="fr1_xyz fr1_desk" bash scripts/vast_setup.sh     # fewer sequences
 #
 # Installs system libraries, the package with the [model] extra (VGGT), and downloads
-# the TUM sequences. See docs/gpu_session.md.
+# the TUM sequences: the six evaluation sequences and the three small fr3 scenes used
+# as unrelated distractors in WP2 (6.5 GB in total). See docs/gpu_session.md.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 PYTHON="${PYTHON:-python3}"
-SEQUENCES="${SEQUENCES:-fr1_xyz fr1_desk fr1_desk2 fr1_room fr2_desk fr3_long_office_household}"
+SEQUENCES="${SEQUENCES:-fr1_xyz fr1_desk fr1_desk2 fr1_room fr2_desk fr3_long_office_household \
+fr3_cabinet fr3_structure_texture_far fr3_nostructure_texture_far}"
 
 echo "== system packages"
 need=()
@@ -49,4 +51,4 @@ scripts/download_tum.sh $SEQUENCES
 
 echo "== disk"
 df -h . | tail -1
-echo "setup done. Next: bash scripts/run_wp1_baseline.sh"
+echo "setup done. Next: the session's run script, e.g. bash scripts/run_wp2_sweep.sh (docs/gpu_session.md)"

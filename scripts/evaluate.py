@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import time
 from pathlib import Path
 
 import pandas as pd
@@ -27,10 +28,11 @@ from va4mr.data.groups import SequenceCache, load_group, read_manifest
 from va4mr.data.tum import DEFAULT_DATA_ROOT
 from va4mr.evaluation import evaluate_group
 from va4mr.models import OracleModel, OracleNoise, Prediction
+from va4mr.provenance import git_state
 
 SUMMARY_COLS = [
     "rre_mean", "rte_mean", "auc5", "auc30", "ate_rmse",
-    "abs_rel", "abs_rel_group", "delta1_group", "scale_spread", "pt_err_median", "focal_err",
+    "abs_rel", "abs_rel_group", "delta1_group", "scale_spread", "pt_err_median", "pt_err_rel", "focal_err",
 ]
 
 
@@ -47,8 +49,11 @@ def main() -> None:
     ap.add_argument("--undistort", action="store_true",
                     help="oracle only: undistorted fr1/fr2 images with the calibrated K. "
                     "With --pred-dir the setting is read from <pred-dir>/run.json")
+    ap.add_argument("--min-baseline", type=float, default=0.05,
+                    help="metres; pairs closer than this get no translation error (WP1 used 0.02)")
     ap.add_argument("--out", default=None, help="output folder (default outputs/eval/<name>)")
     args = ap.parse_args()
+    t_start = time.perf_counter()
 
     specs = read_manifest(args.manifest)
     undistort = args.undistort
@@ -77,8 +82,8 @@ def main() -> None:
                 continue
             group = load_group(spec, seqs)
             pred = Prediction.load(path)
-        row, views = evaluate_group(pred, group)
-        row.update({f"info_{k}": v for k, v in spec.info.items()})
+        row, views = evaluate_group(pred, group, min_baseline=args.min_baseline)
+        row.update({f"info_{k}": v for k, v in spec.info.items() if not isinstance(v, (list, dict))})
         group_rows.append(row)
         view_rows += views
 
@@ -94,9 +99,21 @@ def main() -> None:
     cols = [c for c in SUMMARY_COLS if c in groups]
     summary = summarize(groups, cols)
     summary.to_csv(out / "summary.csv")
+    info = {
+        "manifest": str(args.manifest),
+        "pred_dir": args.pred_dir,
+        "model": args.model,
+        "undistort": undistort,
+        "min_baseline": args.min_baseline,
+        "n_groups": len(groups),
+        "n_missing": len(missing),
+        "total_s": time.perf_counter() - t_start,
+        "repo": git_state(),
+    }
+    (out / "eval.json").write_text(json.dumps(info, indent=2))
     with pd.option_context("display.float_format", "{:.4f}".format, "display.width", 200):
         print(summary.xs("median", axis=1, level=1).T)
-    print(f"wrote {len(groups)} groups to {out}/ (groups.csv, views.csv, summary.csv)")
+    print(f"wrote {len(groups)} groups to {out}/ (groups.csv, views.csv, summary.csv, eval.json)")
 
 
 def summarize(groups: pd.DataFrame, cols: list[str]) -> pd.DataFrame:

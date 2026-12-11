@@ -13,7 +13,7 @@ import pandas as pd
 
 METRICS = [
     "rre_mean", "rte_mean", "auc30", "ate_rmse",
-    "abs_rel", "abs_rel_group", "scale_spread", "pt_err_median", "focal_err",
+    "abs_rel", "abs_rel_group", "scale_spread", "pt_err_median", "pt_err_rel", "focal_err",
 ]
 
 
