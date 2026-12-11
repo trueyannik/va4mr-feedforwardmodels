@@ -19,7 +19,7 @@ Comparing predicted geometry with ground truth shows which conditions cause larg
 | WP1 | Baseline evaluation | Run a pretrained VGGT model on short RGB-D image groups and evaluate pose and depth against ground truth. | Done |
 | WP2 | Controlled failure scenarios | Build multi-view challenges by varying overlap and adding motion blur or distractor images. | Done (sweep on 11 Dec; open: a small isolated-overlap set) |
 | WP3 | Reliability estimation | Implement reliability scores from the model's confidence output and cross-view geometric agreement. | Done: scores for all scenarios (GPU session 3); evaluation in WP4 |
-| WP4 | Failure detection evaluation | Measure how well the scores flag high-error predictions: AUROC, error–coverage curves and failure-case visualizations. | Not started |
+| WP4 | Failure detection evaluation | Measure how well the scores flag high-error predictions: AUROC, error–coverage curves and failure-case visualizations. | First pass done (VGGT, held-out AUROC 0.94); failure gallery and π³ pending |
 
 Update the status column when a work package starts or finishes. The detailed roadmap, schedule and design decisions are in the [project plan](docs/project_plan.md).
 
@@ -119,6 +119,15 @@ python scripts/compute_scores.py --manifest outputs/manifests/blur_fr1_xyz.jsonl
 ```
 
 Score definitions are in `src/va4mr/scores/`; `va4mr.scores.GROUP_DIRECTIONS` says for each score whether higher or lower means more reliable.
+
+**Failure detection (WP4).** From the error and score tables of all scenario runs (no GPU needed):
+
+```bash
+python scripts/evaluate_detection.py   # results/wp3 -> results/wp4: AUROC, AUPRC, risk-coverage per score and scenario
+python scripts/plot_detection.py       # results/wp4/risk_coverage.pdf, auroc_scenarios.pdf
+```
+
+Definitions (failure labels, dev/held-out split, the dev selection of one score per family) are in the docstring of `scripts/evaluate_detection.py`.
 
 **On a rented GPU:** [docs/gpu_session.md](docs/gpu_session.md) walks through a full session. In short: `scripts/vast_setup.sh` installs everything and downloads the data, then a run script produces the results in `results/`: `scripts/run_wp1_baseline.sh` (WP1 baseline), `scripts/run_wp2_sweep.sh` (WP2 scenarios) or `scripts/run_wp3_scores.sh` (WP3 scores).
 

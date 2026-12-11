@@ -1,0 +1,115 @@
+{
+  "runs": "results/wp3",
+  "args": {
+    "runs": "results/wp3",
+    "out": "results/wp4",
+    "n_boot": 1000
+  },
+  "repo": {
+    "commit": "527d8fc329f22b0c121e3f02e2498ed5efcd2643",
+    "dirty": false
+  },
+  "definitions": {
+    "fail": "auc30 < 0.7",
+    "hidden": "fail and abs_rel_group <= 0.065",
+    "dev": [
+      "fr1_xyz",
+      "fr1_desk"
+    ],
+    "combo": {
+      "dconf_mean": 1,
+      "dp_agree": 1,
+      "mv_agree": 1,
+      "epi_inlier": 1,
+      "ref_rot_err": -1
+    },
+    "view_combo": {
+      "dconf_mean": 1,
+      "dp_agree": 1,
+      "mv_agree": 1,
+      "epi_inlier": 1,
+      "ref_rot_err": -1
+    },
+    "nan": "least reliable"
+  },
+  "dev_selected": {
+    "confidence": "pconf_median",
+    "depth-point": "dp_err_median",
+    "multi-view": "mv_overlap_mean",
+    "epipolar": "epi_inlier_1px",
+    "two-view ref.": "ref5_trans_err",
+    "input-only": "in_matches_min"
+  },
+  "counts": [
+    {
+      "split": "dev",
+      "scenario_run": "blur",
+      "n": 135,
+      "fail": 17,
+      "hidden": 2
+    },
+    {
+      "split": "dev",
+      "scenario_run": "clean",
+      "n": 31,
+      "fail": 0,
+      "hidden": 0
+    },
+    {
+      "split": "dev",
+      "scenario_run": "distractor",
+      "n": 49,
+      "fail": 16,
+      "hidden": 14
+    },
+    {
+      "split": "dev",
+      "scenario_run": "isolated",
+      "n": 2,
+      "fail": 0,
+      "hidden": 0
+    },
+    {
+      "split": "dev",
+      "scenario_run": "overlap",
+      "n": 80,
+      "fail": 2,
+      "hidden": 1
+    },
+    {
+      "split": "held-out",
+      "scenario_run": "blur",
+      "n": 333,
+      "fail": 61,
+      "hidden": 9
+    },
+    {
+      "split": "held-out",
+      "scenario_run": "clean",
+      "n": 161,
+      "fail": 5,
+      "hidden": 4
+    },
+    {
+      "split": "held-out",
+      "scenario_run": "distractor",
+      "n": 151,
+      "fail": 51,
+      "hidden": 36
+    },
+    {
+      "split": "held-out",
+      "scenario_run": "isolated",
+      "n": 22,
+      "fail": 9,
+      "hidden": 3
+    },
+    {
+      "split": "held-out",
+      "scenario_run": "overlap",
+      "n": 160,
+      "fail": 4,
+      "hidden": 2
+    }
+  ]
+}

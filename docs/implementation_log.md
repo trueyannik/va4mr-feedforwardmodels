@@ -24,6 +24,85 @@ Entry template (copy above the latest entry):
 -
 -->
 
+## 2026-12-11 – WP4: failure-detection evaluation (first pass)
+
+**Done**
+- `va4mr.detection`:
+  - AUROC (rank-based, ties count half), AUPRC;
+  - risk–coverage with ties broken at random in expectation, AURC and E-AURC;
+  - Spearman ρ, rank-average combination, cluster bootstrap, top-1 accuracy.
+- `scripts/evaluate_detection.py` → `results/wp4/` (3 min with 1,000 resamples):
+  - `detection_groups.csv`: every split × pool × label × score;
+  - `detection_views.csv`: per-view distractor detection;
+  - `risk_coverage.csv`, and `detection.json` (definitions, dev selection, counts, code version).
+- `scripts/plot_detection.py` → `risk_coverage.{pdf,png}`, `auroc_scenarios.{pdf,png}`.
+- Tests: 57 pass (7 new; AUROC checked against scikit-learn, risk–coverage against hand-computed curves).
+
+**Decisions**
+- **Labels:** failure = AUC@30 < 0.7; hidden failure = failure with group AbsRel ≤ 6.5%. The hidden label compares hidden failures with successes and leaves the visible failures out.
+- **Splits:** dev = fr1_xyz, fr1_desk; all reported numbers are on the four held-out sequences.
+- **Pools:** each scenario with its clean controls. "All scenarios" drops the blur/distractor controls, which repeat the clean groups.
+- **Intervals:** 95% cluster bootstrap over base groups, because a base group's blur levels and distractors are not independent. Differences to the baseline use paired resamples.
+- **A score that cannot be computed counts as least reliable.**
+- **Score selection on dev:** per family, the score with the best dev AUROC is the one reported on held-out:
+
+  | Family | Selected score | Dev AUROC |
+  |---|---|---|
+  | confidence | `pconf_median` | 0.96 |
+  | epipolar | `epi_inlier_1px` | 0.95 |
+  | depth vs. point map | `dp_err_median` | 0.94 |
+  | two-view reference | `ref5_trans_err` | 0.90 |
+  | input-only | `in_matches_min` | 0.89 |
+  | multi-view | `mv_overlap_mean` | 0.72 |
+
+  Picking the best of ~30 scores on held-out would overstate the result.
+- **Combinations:**
+  - `combo_rank`: fixed before any WP4 number (`dconf_mean`, `dp_agree`, `mv_agree`, `epi_inlier`, `ref_rot_err`).
+  - `combo_dev`: the rank average of the five dev-selected model scores.
+  - `lr_dev`: logistic regression on all scores, fit on dev; calibration only.
+- **Per view:** distractor detection only. Single views have no usable failure label (99th percentile of the per-view rotation error in the blur set: 5.7°).
+
+**Results** (held-out sequences)
+- **All scenarios** (753 groups, 126 failures, 52 of them hidden). "vs. image only" is the paired difference to `in_matches_min`:
+
+  | Score | AUROC, failures | vs. image only | AUROC, hidden | vs. image only |
+  |---|---|---|---|---|
+  | `combo_dev` | **0.94** [0.92, 0.96] | +0.08 [0.04, 0.11] | **0.94** [0.90, 0.97] | +0.14 [0.08, 0.19] |
+  | `epi_inlier_1px` | 0.92 [0.88, 0.94] | +0.05 [0.01, 0.09] | 0.91 | +0.11 [0.04, 0.17] |
+  | `dp_err_median` | 0.91 [0.88, 0.93] | +0.04 [0.01, 0.08] | 0.91 | +0.11 [0.05, 0.17] |
+  | `pconf_median` | 0.90 [0.86, 0.93] | +0.03 [−0.01, 0.07] | 0.90 | +0.10 [0.05, 0.16] |
+  | `ref5_trans_err` | 0.87 | +0.00 | 0.82 | +0.02 |
+  | `combo_rank` (pre-specified) | 0.86 | +0.00 | 0.87 | +0.07 |
+  | `in_matches_min` (image only) | 0.86 [0.83, 0.90] | | 0.80 | |
+  | `lr_dev` (calibration) | 0.84 | −0.03 | 0.90 | +0.10 |
+  | `mv_overlap_mean` | 0.83 | −0.04 | 0.87 | +0.07 |
+
+- **Risk–coverage:** the failure rate among the 80% of groups judged most reliable:
+
+  | Ranking | All failures | Hidden failures |
+  |---|---|---|
+  | `combo_dev` | 5.1% | 1.3% |
+  | image only | 8.1% | 5.0% |
+  | random | 16.7% | 7.7% |
+
+- **AUROC per scenario** (`combo_dev` / image only): distractor 0.97 / 0.68, blur 0.91 / 0.90, isolated 1.00 / 0.76, clean 0.91 / 0.83 (5 failures), overlap 0.89 / 0.84 (4 failures).
+- **Distractor views** (114 held-out groups):
+  - The view that nothing confirms (`mv_support`) is the distractor in 99.6% of groups (top-1; chance 11%), AUROC 0.998.
+  - Two-view reference rotation: AUROC 0.99. Epipolar inliers: 0.97. Image-only match count: 0.98.
+  - Confidence and depth-vs-point scores flip when the distractor is the first (reference) view: `pconf_mean` AUROC 0.07–0.22 for first vs. 0.93–1.00 for middle. VGGT is confident about its reference frame whatever it shows.
+
+**Issues / open questions**
+- **The gain needs the dev selection.** The pre-specified combination includes the weak `mv_agree` and `dp_agree` and is no better than the image-only baseline. The dev-selected scores do transfer: dev 0.90–0.96 → held-out 0.87–0.92.
+- **Blur failures are predictable from the images alone:** no model score beats the match count there (`pconf_median` is worse: −0.07 [−0.13, −0.01]). The model scores add most where the images look fine: distractors and hidden failures.
+- **The isolated-view AUROC of 1.0 separates fr1_room from the other sequences**: all held-out isolated failures are fr1_room. It says nothing about detection within a sequence.
+- **Clean and overlap have 5 and 4 held-out failures:** intervals of ±0.1–0.2, no conclusions.
+- **The learned combination does not transfer** (0.84): 35 dev failures, a different scenario mix.
+
+**Next**
+- Report figures: failure gallery (confidence and error maps, `.ply` point clouds) for one hidden distractor failure and one blur failure.
+- π³ adapter and GPU session 4; then rerun WP3 scores and WP4 on π³ with the same dev selection.
+- Report skeleton.
+
 ## 2026-12-11 – GPU session 3: WP3 scores for all scenarios
 
 **Done**
