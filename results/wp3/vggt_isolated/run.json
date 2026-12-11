@@ -1,0 +1,19 @@
+{
+  "model": "vggt",
+  "checkpoint": "facebook/VGGT-1B",
+  "manifest": "results/manifests/wp2_isolated.jsonl",
+  "undistort": false,
+  "n_groups_manifest": 24,
+  "n_groups_run": 24,
+  "model_load_s": 21.012457037024433,
+  "total_s": 38.74524104601005,
+  "forward_s_median": 0.3595953834883403,
+  "host": "828f3f829589",
+  "repo": {
+    "commit": "c915a5068dcd59037bcdd35f516b42135243515d",
+    "dirty": false
+  },
+  "vggt_commit": "a288dd0f14786c93483e45524328726ab7b1b4ce",
+  "torch": "2.14.1+cu132",
+  "gpu": "NVIDIA GeForce RTX 4090"
+}

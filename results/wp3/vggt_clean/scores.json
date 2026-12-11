@@ -1,0 +1,17 @@
+{
+  "manifest": "results/manifests/wp1_clean.jsonl",
+  "pred_dir": "outputs/preds/vggt_s3_clean",
+  "model": null,
+  "oracle_noise": null,
+  "undistort": false,
+  "thr_px": 3.0,
+  "min_matches": 15,
+  "n_groups": 192,
+  "n_missing": 0,
+  "workers": 192,
+  "total_s": 80.8544210359978,
+  "repo": {
+    "commit": "c915a5068dcd59037bcdd35f516b42135243515d",
+    "dirty": false
+  }
+}

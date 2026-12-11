@@ -6,7 +6,7 @@ How to run model inference on a rented GPU. Every session follows the same steps
 |---|---|---|---|---|---|
 | 1 | `scripts/run_wp1_baseline.sh` | WP1 baseline: VGGT on clean TUM groups, both intrinsics modes | ~1 h | ≥ 60 GB | Done (8 Dec) |
 | 2 | `scripts/run_wp2_sweep.sh` | WP2 sweep: VGGT on the overlap, blur and distractor scenarios, plus the WP1 groups again with the updated metrics | ~1.5 h | **≥ 80 GB** | Done (11 Dec, 50 min run) |
-| 3 | `scripts/run_wp3_scores.sh` | WP3: VGGT on all scenarios again (plus the new isolated-overlap set), errors and reliability scores from the same predictions | ~1.5 h | **≥ 80 GB** | Next |
+| 3 | `scripts/run_wp3_scores.sh` | WP3: VGGT on all scenarios again (plus the new isolated-overlap set), errors and reliability scores from the same predictions | ~1.5 h | **≥ 80 GB** | Done (11 Dec, 58 min run) |
 
 ## At a glance
 
@@ -118,10 +118,19 @@ Tests → manifest of 192 clean groups (`results/manifests/wp1_clean.jsonl`) →
 
 ## 5. Check the numbers
 
-The tables at the end of the run can be printed again at any time:
+The tables at the end of the run can be printed again at any time (on the box or, after step 6, on the laptop):
 
 ```bash
+# session 3: errors, then score medians, per scenario level
+python3 scripts/scenario_table.py results/wp3/vggt_*
+# session 2
 python3 scripts/scenario_table.py results/wp2/vggt_clean results/wp2/vggt_overlap results/wp2/vggt_blur results/wp2/vggt_distractor
+```
+
+Session 3 against session 2 (errors per sequence, side by side):
+
+```bash
+python3 scripts/compare_eval.py results/wp2/vggt_clean results/wp3/vggt_clean
 ```
 
 Session 3:
