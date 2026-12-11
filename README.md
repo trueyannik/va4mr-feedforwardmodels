@@ -17,7 +17,7 @@ Comparing predicted geometry with ground truth shows which conditions cause larg
 | WP | Title | Goal | Status |
 |----|-------|------|--------|
 | WP1 | Baseline evaluation | Run a pretrained VGGT model on short RGB-D image groups and evaluate pose and depth against ground truth. | Done |
-| WP2 | Controlled failure scenarios | Build multi-view challenges by varying overlap and adding motion blur or distractor images. | In progress: code and manifests ready, GPU sweep pending |
+| WP2 | Controlled failure scenarios | Build multi-view challenges by varying overlap and adding motion blur or distractor images. | Done (sweep on 11 Dec; open: a small isolated-overlap set) |
 | WP3 | Reliability estimation | Implement reliability scores from the model's confidence output and cross-view geometric agreement. | Not started |
 | WP4 | Failure detection evaluation | Measure how well the scores flag high-error predictions: AUROC, error–coverage curves and failure-case visualizations. | Not started |
 

@@ -24,6 +24,79 @@ Entry template (copy above the latest entry):
 -
 -->
 
+## 2026-12-11 – GPU session 2: WP2 sweep
+
+**Done**
+- Ran `scripts/run_wp2_sweep.sh` on a vast.ai RTX 4090 (80 GB disk) at commit `367476e`. Every `run.json` and `eval.json` records that commit with no uncommitted code changes.
+- Tests: 41 passed, none skipped, including the 4 real-VGGT tests and the new 9-view perturbed-group test.
+- Manifests built on the box: `results/manifests/wp2_{overlap,blur,distractor}.jsonl` (240 / 468 / 200 groups) with `.meta.json`.
+- VGGT inference and evaluation, raw intrinsics, 1,100 groups in total: clean (WP1 manifest again) 192, overlap 240, blur 468, distractor 200. All groups have predictions and results, none missing. Results are in `results/wp2/vggt_{clean,overlap,blur,distractor}/` plus `session.log`.
+- Runtime: 50 min in total. 0.36 s per 8-view forward pass (0.41 s with 9 views); inference 30 min, evaluation 15 min.
+- `results/` copied back with `rsync`. Predictions were not copied back.
+
+**Checks**
+- **The clean re-run reproduces WP1.** Per group, RRE differs by at most 0.03° (GPU nondeterminism), and group AbsRel, 3D error and focal error by at most 0.3%. RTE changed as intended with the 5 cm baseline (median 2.68° → 2.47°); through RTE this also moves AUC@30 in a few groups (by up to 0.18).
+- **The clean controls are identical to the clean run:** zero difference in all 52 blur and 52 distractor controls.
+- Every hard distractor has ground-truth overlap below 0.05 (highest 0.045).
+
+**Results: clean** (192 groups, new metrics) — RRE 0.48°, RTE 2.47°, AUC@30 0.935, ATE 5.4 mm, AbsRel (group) 4.0%, `pt_err_rel` 4.2%, focal error 2.3% (medians). 5 groups have AUC@30 < 0.7.
+
+**Results: overlap** (240 groups, 10 per bin and sequence; all bins filled on all 6 sequences)
+
+| Overlap bin (worst pair) | RRE ° | RTE ° | AUC@30 | AbsRel (group) | Scale spread | AUC@30 < 0.7 |
+|---|---|---|---|---|---|---|
+| ≥ 0.7 | 0.37 | 3.67 | 0.96 | 3.7% | 0.003 | 0% |
+| 0.4–0.7 | 0.55 | 3.32 | 0.92 | 4.3% | 0.007 | 5% |
+| 0.2–0.4 | 0.74 | 2.96 | 0.92 | 4.1% | 0.009 | 2% |
+| < 0.2 | 1.06 | 2.68 | 0.92 | 4.7% | 0.018 | 3% |
+
+- Rotation error and cross-view scale inconsistency grow steadily as overlap falls (Spearman ρ with `overlap_min`: `rre_mean` −0.70, `scale_spread` −0.70), but **VGGT almost never fails** here: 6 of 240 groups have AUC@30 < 0.7.
+- RTE even improves with less overlap (ρ = +0.19): low-overlap groups have longer baselines, so the translation direction is better defined.
+- **The lowest bin does not isolate any view.** Its median `overlap_best_min` (worst view's best partner) is 0.52; only 2 of 240 groups have a view whose best partner overlaps < 0.1. With 8 views at strides ≤ 45, every view still has a neighbour that sees the same scene. fr1_room is the only sequence with failures in the lowest bin (2 of 10).
+
+**Results: blur** (52 base groups; median change against each group's own clean control)
+
+| Blur | ΔAUC@30 | ΔRRE ° | ΔRTE ° | ΔAbsRel (group) | ΔFocal err | AUC@30 drops > 0.1 | AUC@30 < 0.7 |
+|---|---|---|---|---|---|---|---|
+| one view, 15 px | −0.00 | +0.00 | +0.1 | +0.0 pt | +0.0 pt | 0% | 4% |
+| one view, 30 px | −0.02 | +0.06 | +0.7 | +0.1 pt | +0.1 pt | 12% | 4% |
+| one view, 50 px | −0.08 | +0.23 | +2.5 | +0.4 pt | +0.3 pt | 38% | 12% |
+| all views, 15 px | −0.02 | +0.03 | +0.5 | +0.4 pt | +0.8 pt | 8% | 6% |
+| all views, 30 px | −0.14 | +0.60 | +4.6 | +1.9 pt | +12 pt | 67% | 25% |
+| all views, 50 px | −0.38 | +2.30 | +14.1 | +5.7 pt | +43 pt | 100% | 92% |
+
+- One blurred view barely matters; VGGT leans on the sharp views. Blurring every view breaks it from 30 px on.
+- **The focal length collapses under blur:** median focal error 2% → 14% (30 px) → 46% (50 px). Depth degrades less: group AbsRel 4.3% → 10%.
+- The 5 px level changes nothing and could be dropped from figures.
+
+**Results: distractor** (median change against each group's own clean control; hard distractors for 22 bases)
+
+| Distractor | Groups | ΔAUC@30 | ΔRRE ° | ΔRTE ° | ΔAbsRel (group) | Δ`pt_err_rel` | AUC@30 < 0.7 |
+|---|---|---|---|---|---|---|---|
+| unrelated, first | 52 | −0.55 | +1.67 | +24.0 | +0.8 pt | +4.0 pt | 94% |
+| unrelated, middle | 52 | −0.00 | +0.00 | +0.1 | +0.0 pt | +0.2 pt | 4% |
+| hard, first | 22 | −0.19 | +0.71 | +6.4 | +0.3 pt | +0.6 pt | 55% |
+| hard, middle | 22 | −0.00 | −0.00 | +0.1 | +0.0 pt | +0.1 pt | 9% |
+
+- **Position is everything.** In the middle, a distractor changes nothing, even an unrelated scene. As view 0 (VGGT's reference), it breaks the poses of the 8 true views: median AUC@30 falls to 0.35 with an unrelated image and to 0.67 with a hard one (all clean controls: 0.91).
+- **These failures are hidden in the depth:** group AbsRel rises by under 1 point and scale spread stays small, while the poses are badly wrong. Of the 67 distractor groups with AUC@30 < 0.7, 50 (75%) keep their group AbsRel within the clean 90th percentile (6.5%). For blur that share is 14% (11 of 78), because blur also degrades the depth.
+- All three unrelated fr3 scenes have the same effect (AUC@30 0.33–0.40).
+- Hard distractors exist for 22 of 52 bases: fr1_room 10, fr3_long_office_household 8, fr1_desk 2, fr1_desk2 2. fr1_xyz and fr2_desk have none (the camera never stops seeing the desk), so the hard results come mostly from fr1_room and fr3.
+
+**Decisions**
+- **Failure classes for WP3/WP4:** distractor at position 0 (unrelated and hard) and all-view blur ≥ 30 px. The overlap scenario gives a graded difficulty (rotation error, scale spread) for Spearman analyses, but too few failures for AUROC on its own.
+- **Proposal for "hidden failure"** (to agree on in the team): AUC@30 < 0.7 while group AbsRel stays within the clean 90th percentile (6.5%), i.e. the depth looks normal but the cameras are wrong. The distractor-first groups are the main source.
+
+**Issues / open questions**
+- **The overlap scenario lacks truly isolated views.** Option: add a small "isolated" set chosen by `overlap_best_min` < 0.1 (larger strides or non-uniform frame choice), ~50 groups and a few GPU minutes in the next session. Overlap is on the never-cut list, so this is worth doing before the 21 Dec freeze.
+- **Predictions were not copied back.** WP3 needs them. Re-running one scenario takes 5–13 min of inference, so the scores can be computed in the next GPU session, or a dev subset can be regenerated and copied back.
+- The hard-distractor set is small (22 bases, 44 groups) and skewed towards fr1_room and fr3. Report it per sequence, or relax the threshold (e.g. 0.1) in a later session to cover more bases.
+
+**Next**
+- Commit `results/manifests/wp2_*` and `results/wp2/`; merge WP1, then WP2 into `main`.
+- WP3 must-have scores, developed against these failure classes (distractor-first, blur-all ≥ 30 px) and the clean negatives. Per-view distractor labels are in `views.csv`.
+- Decide on the isolated-overlap supplement and the hidden-failure definition.
+
 ## 2026-12-11 – WP2 scenarios ready for GPU session 2
 
 **Done**

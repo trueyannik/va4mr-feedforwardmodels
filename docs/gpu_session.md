@@ -5,7 +5,7 @@ How to run model inference on a rented GPU. Every session follows the same steps
 | Session | Run script | Produces | Time | Disk | Status |
 |---|---|---|---|---|---|
 | 1 | `scripts/run_wp1_baseline.sh` | WP1 baseline: VGGT on clean TUM groups, both intrinsics modes | ~1 h | ≥ 60 GB | Done (8 Dec) |
-| 2 | `scripts/run_wp2_sweep.sh` | WP2 sweep: VGGT on the overlap, blur and distractor scenarios, plus the WP1 groups again with the updated metrics | ~1.5 h | **≥ 80 GB** | Next |
+| 2 | `scripts/run_wp2_sweep.sh` | WP2 sweep: VGGT on the overlap, blur and distractor scenarios, plus the WP1 groups again with the updated metrics | ~1.5 h | **≥ 80 GB** | Done (11 Dec, 50 min run) |
 
 ## At a glance
 
