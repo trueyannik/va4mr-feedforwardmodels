@@ -1,0 +1,40 @@
+{
+  "scenario": "blur",
+  "args": {
+    "scenario": "blur",
+    "data_root": "data/tum_rgbd",
+    "seed": 0,
+    "workers": null,
+    "out": "results/manifests/wp2_blur.jsonl",
+    "bases": "results/manifests/wp1_clean.jsonl",
+    "per_seq": 10,
+    "max_shared": 0,
+    "lengths": [
+      5,
+      15,
+      30,
+      50
+    ],
+    "modes": [
+      "one",
+      "all"
+    ]
+  },
+  "n_groups": 468,
+  "n_perturbed": 416,
+  "stats": {
+    "bases": 52,
+    "per_sequence": {
+      "fr1_xyz": 9,
+      "fr1_desk": 6,
+      "fr1_desk2": 7,
+      "fr1_room": 10,
+      "fr2_desk": 10,
+      "fr3_long_office_household": 10
+    }
+  },
+  "repo": {
+    "commit": "367476e9e154b4b508559b7cb5421a29723ab81c",
+    "dirty": false
+  }
+}

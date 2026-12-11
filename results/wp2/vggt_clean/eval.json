@@ -1,0 +1,14 @@
+{
+  "manifest": "results/manifests/wp1_clean.jsonl",
+  "pred_dir": "outputs/preds/vggt_wp2_clean",
+  "model": null,
+  "undistort": false,
+  "min_baseline": 0.05,
+  "n_groups": 192,
+  "n_missing": 0,
+  "total_s": 147.6367644139973,
+  "repo": {
+    "commit": "367476e9e154b4b508559b7cb5421a29723ab81c",
+    "dirty": false
+  }
+}

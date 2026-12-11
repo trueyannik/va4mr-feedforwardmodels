@@ -1,0 +1,52 @@
+{
+  "scenario": "distractor",
+  "args": {
+    "scenario": "distractor",
+    "data_root": "data/tum_rgbd",
+    "seed": 0,
+    "workers": null,
+    "out": "results/manifests/wp2_distractor.jsonl",
+    "bases": "results/manifests/wp1_clean.jsonl",
+    "per_seq": 10,
+    "max_shared": 0,
+    "kinds": [
+      "unrelated",
+      "hard"
+    ],
+    "positions": [
+      "first",
+      "middle"
+    ],
+    "pool": [
+      "fr3_cabinet",
+      "fr3_structure_texture_far",
+      "fr3_nostructure_texture_far"
+    ],
+    "min_gap": 3.0,
+    "max_overlap": 0.05
+  },
+  "n_groups": 200,
+  "n_perturbed": 148,
+  "stats": {
+    "bases": 52,
+    "per_sequence": {
+      "fr1_xyz": 9,
+      "fr1_desk": 6,
+      "fr1_desk2": 7,
+      "fr1_room": 10,
+      "fr2_desk": 10,
+      "fr3_long_office_household": 10
+    },
+    "no_hard_distractor": {
+      "fr1_xyz": 9,
+      "fr1_desk": 4,
+      "fr1_desk2": 5,
+      "fr2_desk": 10,
+      "fr3_long_office_household": 2
+    }
+  },
+  "repo": {
+    "commit": "367476e9e154b4b508559b7cb5421a29723ab81c",
+    "dirty": false
+  }
+}

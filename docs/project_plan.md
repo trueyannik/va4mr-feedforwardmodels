@@ -127,6 +127,22 @@ Each scenario is a JSONL **manifest** (group id, sequence, timestamps, perturbat
   - Metrics are computed on the true views only. The distractor's own scores are used for per-view detection (`is_distractor` in `views.csv`).
 - **Size of the session-2 sweep:** about 1,140 groups (192 clean re-run, ≤ 240 overlap, 468 blur, ≤ 260 distractor), about 45 min of inference and evaluation on one GPU.
 
+**WP2 result (session 2, 11 Dec, 1,100 groups):** details in the [implementation log](implementation_log.md).
+
+| Scenario | Strongest level | Median AUC@30 (clean controls: 0.91) | Groups with AUC@30 < 0.7 |
+|---|---|---|---|
+| Overlap | worst pair < 0.2 | 0.92 | 3% |
+| Blur, one view | 50 px | 0.82 | 12% |
+| Blur, all views | 30 px / 50 px | 0.76 / 0.53 | 25% / 92% |
+| Distractor in the middle | unrelated / hard | 0.91 / 0.91 | 4% / 9% |
+| Distractor first (reference) | unrelated / hard | 0.35 / 0.67 | 94% / 55% |
+
+- **Failure classes for WP3/WP4:** distractor at position 0, and all-view blur ≥ 30 px. Clean groups and the clean controls are the negatives.
+- **Hidden failures exist:** with a distractor first, the poses break while the depth stays normal. 75% of the failing distractor groups keep their group AbsRel within the clean 90th percentile (blur: 14%). Proposed definition: AUC@30 < 0.7 with group AbsRel ≤ 6.5% (clean 90th percentile).
+- **Overlap gives graded difficulty, not failures:** rotation error and scale spread grow as overlap falls (ρ = −0.70), but 8-view groups at strides ≤ 45 always keep a neighbour for every view. To do: a small "isolated" set chosen by `overlap_best_min` < 0.1.
+- Under blur the focal length breaks first (error 2% → 46% at 50 px on all views).
+- Hard distractors exist for 22 of 52 bases (none in fr1_xyz and fr2_desk).
+
 ## WP3: Reliability scores
 
 Higher score = more reliable. Each score is computed per view and per group.
@@ -167,7 +183,7 @@ Thursdays 10 and 17 Dec still have VAMR lectures (8:00–9:45, L13 visual-inerti
 |---|---|---|
 | Tue 8 – Thu 10 Dec | WP1 foundations: deps, TUM loader, geometry, metrics, OracleModel, unit tests | Oracle check on real fr1_xyz gives zero error ✅ |
 | Fri 11 – Sun 13 Dec | **GPU session 1** ([guide](gpu_session.md)): verify the VGGT adapter, clean baseline in both intrinsics modes, choose the mode; start WP2 manifests | **WP1 baseline numbers exist** ✅ (session 1 ran on 8 Dec; WP2 code and manifest generator ready 11 Dec) |
-| Mon 14 – Tue 15 Dec | **GPU session 2** (`run_wp2_sweep.sh`): WP2 manifests and the full VGGT sweep. Can run earlier: the code is ready | WP2 result tables in `results/wp2/` |
+| Mon 14 – Tue 15 Dec | **GPU session 2** (`run_wp2_sweep.sh`): WP2 manifests and the full VGGT sweep | WP2 result tables in `results/wp2/` ✅ (session 2 ran on 11 Dec) |
 | Wed 16 – Thu 17 Dec | WP3 must-have scores (incl. epipolar check), input-only baselines | Scores for all groups |
 | Fri 18 Dec | WP4 first pass; π³ adapter; **report skeleton** (section headings, figure list, Method draft) | |
 | Sat 19 – Sun 20 Dec | **GPU session 3**: π³ sweep (+ stability passes); finish WP4 | |
@@ -234,4 +250,4 @@ With 2 people, merge A+B and C+report. WP1 (done by everyone together) is the sh
   - Ask the assistants early (OLAT forum) whether a custom topic needs anything beyond the report, such as a proposal or a presentation.
 - **GPU box setup:** if the repo is private, `rsync` the working tree up (without `data/` and `outputs/`) and download TUM on the instance with wget.
 - **Local disk:** keep only 1–2 small sequences locally. Full-resolution prediction caches (about 20 MB per 8-frame group in fp16) stay on the GPU box.
-- **Failure labels:** if VGGT almost never fails on clean TUM, the failure classes come mostly from WP2. That is intended, but means the per-scenario breakdown matters.
+- **Failure labels:** VGGT almost never fails on clean TUM, so the failure classes come from WP2. Session 2 confirmed two strong ones (distractor first, all-view blur ≥ 30 px); the overlap scenario mostly gives graded errors. The per-scenario breakdown matters, and the hard-distractor set is small (22 bases).
