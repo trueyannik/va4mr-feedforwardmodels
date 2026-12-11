@@ -8,7 +8,9 @@ Predicted depth is up to an unknown scale, so it is aligned to ground truth firs
 
 The 3D point error aligns the predicted world point map to ground-truth world points
 with one Sim(3) (pixels correspond, so no matching is needed) and measures per-pixel
-Euclidean error in metres.
+Euclidean error in metres. ``pt_err_rel`` divides the median error by the median
+ground-truth depth, so scenes at different distances are comparable (in metres, fr3
+had 10 cm error at the same relative accuracy as fr1).
 """
 
 from __future__ import annotations
@@ -111,9 +113,10 @@ def point_metrics(
     gt_pts = depth_to_world(gt_depth, gt_K, gt_c2w)
     S = gt_depth.shape[0]
     m = np.isfinite(gt_depth) & (gt_depth > min_depth) & (gt_depth < max_depth) & np.all(np.isfinite(pred_points), -1)
-    per_view = {k: np.full(S, np.nan) for k in ("pt_err_median", "pt_err_mean", "pt_acc")}
+    per_view = {k: np.full(S, np.nan) for k in ("pt_err_median", "pt_err_mean", "pt_err_rel", "pt_acc")}
     if m.sum() < 10:
-        return {"pt_err_median": np.nan, "pt_err_mean": np.nan, "pt_acc": np.nan, "pt_scale": np.nan}, per_view
+        nan = float("nan")
+        return {"pt_err_median": nan, "pt_err_mean": nan, "pt_err_rel": nan, "pt_acc": nan, "pt_scale": nan}, per_view
     src = pred_points[m]
     dst = gt_pts[m]
     step = max(1, len(src) // max_align_points)
@@ -127,10 +130,12 @@ def point_metrics(
         if e.size:
             per_view["pt_err_median"][v] = np.median(e)
             per_view["pt_err_mean"][v] = e.mean()
+            per_view["pt_err_rel"][v] = np.median(e) / np.median(gt_depth[v][m[v]])
             per_view["pt_acc"][v] = (e < accuracy_threshold).mean()
     summary = {
         "pt_err_median": float(np.median(err)),
         "pt_err_mean": float(np.mean(err)),
+        "pt_err_rel": float(np.median(err) / np.median(gt_depth[m])),
         "pt_acc": float(np.mean(err < accuracy_threshold)),
         "pt_scale": float(s),
     }

@@ -110,8 +110,8 @@ class OracleNoise:
     """Noise injected by :class:`OracleModel`.
 
     Attributes:
-        rot_deg: every view except the first is rotated by exactly this angle (random axis).
-        trans_rel: every view except the first is shifted by this fraction of the median
+        rot_deg: every view except the reference is rotated by exactly this angle (random axis).
+        trans_rel: every view except the reference is shifted by this fraction of the median
             scene depth (random direction).
         depth_rel: multiplicative Gaussian depth noise (standard deviation, relative).
         gauge_scale: global scale of the predicted world, to check scale invariance.
@@ -127,7 +127,7 @@ class OracleModel(GeometryModel):
     """Builds predictions from ground truth + controllable noise.
 
     The output mimics a real feed-forward model: model resolution (VGGT's 518 crop by
-    default), first camera at the origin, arbitrary global scale, dense depth (holes in
+    default), first evaluated camera at the origin, arbitrary global scale, dense depth (holes in
     ground truth are filled with the view's median depth).
 
     Purpose: check the evaluation code against known answers. With zero noise all
@@ -162,18 +162,25 @@ class OracleModel(GeometryModel):
             depth *= np.clip(1.0 + nz.depth_rel * rng.normal(size=depth.shape), 0.05, None)
         scene_scale = float(np.median(gt_depth[gt_depth > 0])) if (gt_depth > 0).any() else 1.0
 
-        # pose noise (first view untouched)
+        # A distractor from another scene has no ground-truth pose (NaN): the oracle
+        # "predicts" the identity for it. The gauge is fixed by the first evaluated view.
         c2w = np.array(group.c2w, dtype=np.float64, copy=True)
-        for v in range(1, group.size):
+        c2w[~np.isfinite(c2w).all(axis=(1, 2))] = np.eye(4)
+        ref = int(np.flatnonzero(group.eval_mask)[0]) if np.any(group.eval_mask) else 0
+
+        # pose noise (reference view untouched)
+        for v in range(group.size):
+            if v == ref:
+                continue
             if nz.rot_deg > 0:
                 c2w[v, :3, :3] = c2w[v, :3, :3] @ random_rotation(nz.rot_deg, rng)
             if nz.trans_rel > 0:
                 dirn = rng.normal(size=3)
                 c2w[v, :3, 3] += nz.trans_rel * scene_scale * dirn / np.linalg.norm(dirn)
 
-        # gauge: express everything in the first camera's frame, with a global scale
+        # gauge: express everything in the reference camera's frame, with a global scale
         s = nz.gauge_scale
-        to_ref = invert_se3(c2w[0])
+        to_ref = invert_se3(c2w[ref])
         c2w = to_ref[None] @ c2w
         c2w[:, :3, 3] *= s
         depth *= s

@@ -79,3 +79,30 @@ def test_vggt_on_fr1_xyz(vggt_model):
     assert row["rte_mean"] < 30.0
     assert row["abs_rel"] < 0.2
     assert row["focal_err"] < 0.2
+
+
+@run_model
+@pytest.mark.skipif(not (DEFAULT_DATA_ROOT / "rgbd_dataset_freiburg1_xyz").is_dir(), reason="fr1_xyz not downloaded")
+def test_vggt_on_perturbed_group(vggt_model):
+    """WP2 smoke test: blur plus an inserted distractor gives a 9-view group that runs and evaluates."""
+    from dataclasses import replace
+
+    from va4mr.data.groups import SequenceCache, fixed_stride_groups, load_group
+    from va4mr.evaluation import evaluate_group
+
+    seqs = SequenceCache()
+    seq = seqs["fr1_xyz"]
+    spec = fixed_stride_groups(seq, size=8, stride=10, max_groups=1)[0]
+    spec = replace(spec, scenario="smoke", perturbation=[
+        {"type": "blur", "length_px": 30.0, "views": [3], "angle_deg": [45.0]},
+        {"type": "distractor", "kind": "hard", "sequence": "fr1_xyz", "timestamp": seq.frames[-1].timestamp,
+         "position": 0},
+    ])
+    group = load_group(spec, seqs)
+    pred = vggt_model.predict(group)
+    assert pred.size == 9
+    row, views = evaluate_group(pred, group)
+    print({k: round(v, 4) for k, v in row.items() if isinstance(v, float)})
+    assert row["n_eval_views"] == 8 and row["n_views_model"] == 9
+    assert np.isfinite(row["rre_mean"]) and np.isfinite(row["pt_err_rel"])
+    assert views[0]["is_distractor"] and views[4]["blur_px"] == 30.0  # blur was applied before the insertion

@@ -17,7 +17,7 @@ Comparing predicted geometry with ground truth shows which conditions cause larg
 | WP | Title | Goal | Status |
 |----|-------|------|--------|
 | WP1 | Baseline evaluation | Run a pretrained VGGT model on short RGB-D image groups and evaluate pose and depth against ground truth. | Done |
-| WP2 | Controlled failure scenarios | Build multi-view challenges by varying overlap and adding motion blur or distractor images. | Not started |
+| WP2 | Controlled failure scenarios | Build multi-view challenges by varying overlap and adding motion blur or distractor images. | In progress: code and manifests ready, GPU sweep pending |
 | WP3 | Reliability estimation | Implement reliability scores from the model's confidence output and cross-view geometric agreement. | Not started |
 | WP4 | Failure detection evaluation | Measure how well the scores flag high-error predictions: AUROC, error–coverage curves and failure-case visualizations. | Not started |
 
@@ -97,9 +97,21 @@ The pipeline is **manifest → inference → evaluation**. Only inference needs 
        --pred-dir outputs/preds/vggt_clean_fr1_xyz
    ```
 
-Results are written to `outputs/eval/<run>__<manifest>/`: `groups.csv` has one row per group, `views.csv` one row per view, and `summary.csv` mean and median per sequence. Metric definitions are in the docstrings of `src/va4mr/metrics/`.
+Results are written to `outputs/eval/<run>__<manifest>/`: `groups.csv` has one row per group, `views.csv` one row per view, `summary.csv` mean and median per sequence, and `eval.json` the settings and code version. Metric definitions are in the docstrings of `src/va4mr/metrics/`.
 
-**On a rented GPU:** [docs/gpu_session.md](docs/gpu_session.md) walks through a full session. In short: `scripts/vast_setup.sh` installs everything and downloads the data, then `scripts/run_wp1_baseline.sh` produces the WP1 baseline in `results/`.
+**Failure scenarios (WP2).** `scripts/make_scenarios.py` writes manifests whose groups carry a perturbation (motion blur, an inserted distractor view) or are binned by ground-truth overlap. Inference and evaluation work on them unchanged; `scenario_table.py` prints the errors per scenario level:
+
+```bash
+python scripts/make_scenarios.py overlap --sequences fr1_xyz --out outputs/manifests/overlap_fr1_xyz.jsonl
+python scripts/make_scenarios.py blur --bases outputs/manifests/clean_fr1_xyz.jsonl \
+    --out outputs/manifests/blur_fr1_xyz.jsonl
+python scripts/evaluate.py --manifest outputs/manifests/blur_fr1_xyz.jsonl --model oracle
+python scripts/scenario_table.py outputs/eval/oracle_r0_t0_d0__blur_fr1_xyz
+```
+
+The perturbation format is documented in `src/va4mr/data/perturb.py`, the sampling in `src/va4mr/data/scenarios.py`.
+
+**On a rented GPU:** [docs/gpu_session.md](docs/gpu_session.md) walks through a full session. In short: `scripts/vast_setup.sh` installs everything and downloads the data, then a run script produces the results in `results/`: `scripts/run_wp1_baseline.sh` (WP1 baseline) or `scripts/run_wp2_sweep.sh` (WP2 scenarios).
 
 ## Team workflow
 

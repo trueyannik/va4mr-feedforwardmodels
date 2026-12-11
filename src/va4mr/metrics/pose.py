@@ -6,8 +6,9 @@ so the primary metrics are *relative* and scale-invariant:
 - RRE: angle of ``R_pred_ij^T R_gt_ij`` for every pair (i < j).
 - RTE: angle between predicted and ground-truth relative translation directions.
   Signs are not folded (a reversed direction is 180°, i.e. a failure). Pairs whose
-  ground-truth baseline is below ``min_baseline`` metres are skipped (NaN): their
-  direction is dominated by noise.
+  ground-truth baseline is below ``min_baseline`` metres (default 5 cm) are skipped
+  (NaN): their direction is dominated by noise. WP1 used 2 cm; pairs 2-5 cm apart
+  still had 30-60° RTE in good reconstructions.
 - AUC@τ: area under the accuracy curve of ``max(RRE, RTE)`` for thresholds 1..τ
   degrees, as in the VGGT paper.
 
@@ -33,7 +34,7 @@ def all_pairs(n: int) -> np.ndarray:
 
 
 def pairwise_errors(
-    pred_w2c: np.ndarray, gt_w2c: np.ndarray, min_baseline: float = 0.02
+    pred_w2c: np.ndarray, gt_w2c: np.ndarray, min_baseline: float = 0.05
 ) -> dict[str, np.ndarray]:
     """Per-pair rotation/translation errors. Returns arrays over pairs (i < j)."""
     pred_w2c = np.asarray(pred_w2c, dtype=np.float64)
@@ -87,7 +88,7 @@ def per_view_errors(pair_err: dict[str, np.ndarray], n_views: int) -> dict[str, 
 def pose_metrics(
     pred_w2c: np.ndarray,
     gt_c2w: np.ndarray,
-    min_baseline: float = 0.02,
+    min_baseline: float = 0.05,
     auc_thresholds: tuple[int, ...] = (5, 15, 30),
 ) -> tuple[dict[str, float], dict[str, np.ndarray]]:
     """Group-level summary and per-view errors.

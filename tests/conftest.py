@@ -40,31 +40,45 @@ def plane_group() -> GroupData:
     return make_plane_group()
 
 
-@pytest.fixture
-def fake_tum(tmp_path):
-    """A tiny TUM-format sequence folder (fr3 naming, so no undistortion)."""
-    root = tmp_path / "tum_rgbd" / "rgbd_dataset_freiburg3_fake"
+def write_fake_sequence(root, n: int = 6, seed: int = 0, depth_m: float = 2.0):
+    """Write a tiny TUM-format sequence folder at ``root`` (use fr3 naming: no undistortion).
+
+    Ground truth moves along x at 1 m/s and rotates about z at 1 rad/s; frames are 1/30 s apart.
+    """
     (root / "rgb").mkdir(parents=True)
     (root / "depth").mkdir()
-    n = 6
     rgb_ts = 100.0 + np.arange(n) / 30.0
     depth_ts = rgb_ts + 0.004  # slightly offset, like the real data
     rgb_lines = ["# color images", "# file: fake", "# timestamp filename"]
     depth_lines = ["# depth maps", "# file: fake", "# timestamp filename"]
-    rng = np.random.default_rng(0)
+    rng = np.random.default_rng(seed)
     for i in range(n):
         Image.fromarray(rng.integers(0, 255, (480, 640, 3), dtype=np.uint8)).save(root / f"rgb/{rgb_ts[i]:.6f}.png")
-        d = np.full((480, 640), 2.0 * 5000, dtype=np.uint16)  # 2 m
+        d = np.full((480, 640), depth_m * 5000, dtype=np.uint16)
         d[0, 0] = 0
         Image.fromarray(d).save(root / f"depth/{depth_ts[i]:.6f}.png")
         rgb_lines.append(f"{rgb_ts[i]:.6f} rgb/{rgb_ts[i]:.6f}.png")
         depth_lines.append(f"{depth_ts[i]:.6f} depth/{depth_ts[i]:.6f}.png")
-    # ground truth at 100 Hz moving along x at 1 m/s, rotating about z at 1 rad/s
     gt_lines = ["# ground truth trajectory", "# file: fake", "# timestamp tx ty tz qx qy qz qw"]
-    for ts in np.arange(99.9, 100.3, 0.01):
+    for ts in np.arange(99.9, 100.0 + n / 30.0 + 0.1, 0.01):
         q = Rotation.from_rotvec([0, 0, ts - 100.0]).as_quat()
         gt_lines.append(f"{ts:.4f} {ts - 100.0:.6f} 0 0 {q[0]:.8f} {q[1]:.8f} {q[2]:.8f} {q[3]:.8f}")
     (root / "rgb.txt").write_text("\n".join(rgb_lines) + "\n")
     (root / "depth.txt").write_text("\n".join(depth_lines) + "\n")
     (root / "groundtruth.txt").write_text("\n".join(gt_lines) + "\n")
     return root
+
+
+@pytest.fixture
+def fake_tum(tmp_path):
+    """A tiny TUM-format sequence folder (fr3 naming, so no undistortion)."""
+    return write_fake_sequence(tmp_path / "tum_rgbd" / "rgbd_dataset_freiburg3_fake")
+
+
+@pytest.fixture
+def fake_tum_pair(tmp_path):
+    """Two fake sequences in one data root: ``fr3_fake`` (12 frames) and an unrelated ``fr3_other``."""
+    root = tmp_path / "tum_rgbd"
+    a = write_fake_sequence(root / "rgbd_dataset_freiburg3_fake", n=12, seed=0)
+    b = write_fake_sequence(root / "rgbd_dataset_freiburg3_other", n=6, seed=1, depth_m=3.0)
+    return a, b

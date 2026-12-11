@@ -22,6 +22,7 @@ from tqdm import tqdm
 from va4mr.data.groups import SequenceCache, load_group, read_manifest
 from va4mr.data.tum import DEFAULT_DATA_ROOT
 from va4mr.models import build_model
+from va4mr.provenance import git_state
 
 
 def main() -> None:
@@ -68,6 +69,7 @@ def main() -> None:
         "total_s": time.perf_counter() - t_start,
         "forward_s_median": float(np.median(runtimes)) if runtimes else None,
         "host": platform.node(),
+        "repo": git_state(),
     }
     try:  # exact VGGT commit, if installed from git
         from importlib.metadata import distribution

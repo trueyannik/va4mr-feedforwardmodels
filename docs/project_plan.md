@@ -73,13 +73,13 @@ Because of this, the **epipolar check is promoted from "Should" to "Must"** in W
 
 **Pose metrics** (`va4mr.metrics.pose`)
 - Pairwise relative rotation error and translation-direction error (RRE/RTE in degrees), and AUC@{5,15,30}. These are scale-invariant and the same as in the VGGT paper.
-- RTE is skipped for pairs with ground-truth baseline under 2 cm, where the direction is ill-defined.
+- RTE is skipped for pairs with ground-truth baseline under 5 cm, where the direction is ill-defined (2 cm in session 1; raised after the WP1 analysis, see below).
 - Secondary metric: ATE RMSE after Sim(3) Umeyama alignment.
 
 **Depth / 3D metrics** (`va4mr.metrics.depth`)
 - Per-view median-scaled AbsRel and δ<1.25.
 - **Group-consistent** AbsRel: one scale for the whole group. This exposes cross-view scale inconsistency that per-view metrics hide.
-- Per-pixel 3D error: predicted world points are aligned to ground-truth back-projected points with one Sim(3). Pixels correspond, so no matching is needed.
+- Per-pixel 3D error: predicted world points are aligned to ground-truth back-projected points with one Sim(3). Pixels correspond, so no matching is needed. `pt_err_rel` divides the median error by the median ground-truth depth.
 
 **Output:** clean-condition error distributions. These are used to set the WP4 failure thresholds.
 
@@ -97,25 +97,35 @@ Because of this, the **epipolar check is promoted from "Should" to "Must"** in W
 No group has a pair rotation error above 5°. Ground-truth overlap already predicts the error strongly: ρ = −0.80 between `rre_mean` and the worst pairwise overlap, and −0.76 for `scale_spread`. Details are in the [implementation log](implementation_log.md).
 
 Consequences for the WP4 failure labels:
-- Don't use the *maximum* pairwise RTE. On short baselines (2–5 cm) it reaches 30–60° even when the reconstruction is fine. Use AUC@30, mean/median RTE, or raise the RTE baseline threshold to about 5 cm.
-- Report the 3D point error relative to the median scene depth, not in metres. In metres it mostly reflects how far away the scene is (fr3: 10 cm at the same relative accuracy).
+- Don't use the *maximum* pairwise RTE. On short baselines (2–5 cm) it reaches 30–60° even when the reconstruction is fine. Use AUC@30 or mean/median RTE. The RTE baseline threshold is now 5 cm (`evaluate.py --min-baseline`).
+- Report the 3D point error relative to the median scene depth (`pt_err_rel`), not in metres. In metres it mostly reflects how far away the scene is (fr3: 10 cm at the same relative accuracy).
 - Clean data has almost no failures (7 of 192 groups with AUC@30 < 0.7), so the failure classes come from WP2, as planned.
 
 ## WP2: Controlled failure scenarios
 
 Each scenario is a JSONL **manifest** (group id, sequence, timestamps, perturbation spec, seed). Manifests are generated on CPU, are reproducible and can be shared. Groups have 8 frames by default; 4 and 16 are optional. Every scenario includes clean control groups.
 
+**Implementation** (11 Dec): `va4mr.data.perturb` applies perturbations when a group is loaded; `va4mr.data.scenarios` and `scripts/make_scenarios.py` sample the groups. Every random choice (view, angle, distractor frame) is drawn when the manifest is made and stored in it, so loading is deterministic. Each manifest gets a `.meta.json` with its arguments, counts and code version. The manifests are built on the GPU box at the start of session 2, where all sequences are downloaded.
+
 - **Overlap:**
   - Measure covisibility instead of frame stride: re-project ground-truth depth of view i into view j with ground-truth poses, and count the fraction of pixels that land in the image and pass a depth check.
-  - Sample groups into overlap bins: ≥0.7, 0.4–0.7, 0.2–0.4, <0.2.
+  - Candidates: fixed-stride groups at strides 1, 2, 3, 5, 8, 12, 20, 30 and 45 frames, starting every 15 frames.
+  - Binned by the worst pair (`overlap_min`, the best predictor of error in WP1): ≥0.7, 0.4–0.7, 0.2–0.4, <0.2. Up to 10 groups per bin and sequence, drawn at random (rarest bin first), and no two groups share more than 2 frames.
+  - On fr1_xyz, all four bins fill (134/87/95/103 candidates from low to high overlap); high overlap needs strides 1–3, low overlap strides 8–45.
+  - Each group also records `overlap_best_min` (worst view's best partner), which is near zero when some view overlaps with no other view.
+- **Base groups for blur and distractor:** 52 groups from the WP1 manifest, up to 10 per sequence, with no shared frames (fr1_room, fr2_desk, fr3_long_office_household 10 each, fr1_xyz 9, fr1_desk2 7, fr1_desk 6). Blur and distractor use the same bases, and each base appears unperturbed as a clean control.
 - **Motion blur:**
-  - Synthetic linear kernel with length {0, 5, 15, 30, 50} px and a random angle.
-  - Applied to 1 view, or to all views.
+  - Synthetic linear kernel with length {0, 5, 15, 30, 50} px at 640×480 and a random angle, applied in sRGB space (like ImageNet-C).
+  - Applied to 1 view, or to all views (each with its own angle). The single view is never the reference view 0; the reference effect is studied with the distractor positions.
+  - Within a base, only the length changes: the view and angles stay the same.
   - Stretch: real blur from fr1_desk/fr1_360, picked by variance of the Laplacian.
 - **Distractor:**
-  - Insert 1 image from (a) an unrelated scene (fr3 into an fr1 group) or (b) the same office far away in time ("hard", from fr1_room).
-  - Place it at position 0 (the reference) or in the middle.
-  - Metrics are computed on the true views only. The distractor's own scores are used for per-view detection.
+  - Insert 1 image, so the model sees 9 views, of which the 8 true views are the clean control's:
+    - (a) *unrelated*: a random frame from a small fr3 scene that looks nothing like the offices (`fr3_cabinet`, `fr3_structure_texture_far`, `fr3_nostructure_texture_far`);
+    - (b) *hard*: a frame of the same sequence (same room, lighting and camera) at least 3 s from every group view, whose ground-truth overlap with every group view is below 0.05 in both directions. fr1_xyz has no such frame (best candidate: 0.57), so it gets no hard distractors.
+  - Place it at position 0 (the reference) or in the middle (index 4); the same frame is used at both positions.
+  - Metrics are computed on the true views only. The distractor's own scores are used for per-view detection (`is_distractor` in `views.csv`).
+- **Size of the session-2 sweep:** about 1,140 groups (192 clean re-run, ≤ 240 overlap, 468 blur, ≤ 260 distractor), about 45 min of inference and evaluation on one GPU.
 
 ## WP3: Reliability scores
 
@@ -156,8 +166,8 @@ Thursdays 10 and 17 Dec still have VAMR lectures (8:00–9:45, L13 visual-inerti
 | Dates | Work | Gate |
 |---|---|---|
 | Tue 8 – Thu 10 Dec | WP1 foundations: deps, TUM loader, geometry, metrics, OracleModel, unit tests | Oracle check on real fr1_xyz gives zero error ✅ |
-| Fri 11 – Sun 13 Dec | **GPU session 1** ([guide](gpu_session.md)): verify the VGGT adapter, clean baseline in both intrinsics modes, choose the mode; start WP2 manifests | **WP1 baseline numbers exist** |
-| Mon 14 – Tue 15 Dec | WP2 manifests; **GPU session 2**: full VGGT sweep | All scenario predictions cached |
+| Fri 11 – Sun 13 Dec | **GPU session 1** ([guide](gpu_session.md)): verify the VGGT adapter, clean baseline in both intrinsics modes, choose the mode; start WP2 manifests | **WP1 baseline numbers exist** ✅ (session 1 ran on 8 Dec; WP2 code and manifest generator ready 11 Dec) |
+| Mon 14 – Tue 15 Dec | **GPU session 2** (`run_wp2_sweep.sh`): WP2 manifests and the full VGGT sweep. Can run earlier: the code is ready | WP2 result tables in `results/wp2/` |
 | Wed 16 – Thu 17 Dec | WP3 must-have scores (incl. epipolar check), input-only baselines | Scores for all groups |
 | Fri 18 Dec | WP4 first pass; π³ adapter; **report skeleton** (section headings, figure list, Method draft) | |
 | Sat 19 – Sun 20 Dec | **GPU session 3**: π³ sweep (+ stability passes); finish WP4 | |
