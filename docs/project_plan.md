@@ -205,6 +205,28 @@ Higher score = more reliable. Each score is computed per view and per group.
   - failure-case gallery;
   - `.ply` point clouds to look at in MeshLab.
 
+**Implementation and first results** (11 Dec; `va4mr.detection`, `scripts/evaluate_detection.py`, `scripts/plot_detection.py`, outputs in `results/wp4/`; full definitions and tables in the [log](implementation_log.md)):
+
+- **Labels:** failure = AUC@30 < 0.7; hidden failure = failure with group AbsRel ≤ 6.5%.
+- **Splits and pools:** numbers are reported on the held-out sequences. Pools are each scenario with its controls, plus all scenarios without the duplicated controls.
+- **Intervals:** 95% cluster bootstrap over base groups.
+- **Selection on dev:** per family, the best score on dev is the one reported. `combo_dev` = rank average of the selected model scores. A pre-specified combination and a dev-fitted logistic regression are reported alongside.
+
+| Held-out | AUROC, failures | AUROC, hidden failures | Failure rate at 80% coverage |
+|---|---|---|---|
+| `combo_dev` | **0.94** [0.92, 0.96] | **0.94** [0.90, 0.97] | 5.1% |
+| `epi_inlier_1px` | 0.92 | 0.91 | 5.5% |
+| `pconf_median` | 0.90 | 0.90 | 7.0% |
+| image only (`in_matches_min`) | 0.86 | 0.80 | 8.1% |
+| random | 0.50 | 0.50 | 16.7% |
+
+- **Beats the image-only baseline** by +0.08 [0.04, 0.11] (failures) and +0.14 [0.08, 0.19] (hidden failures). The gain comes from distractors (0.97 vs. 0.68) and hidden failures, not from blur (0.91 vs. 0.90), where the images alone already predict failure.
+- **Per view:** the unconfirmed view (`mv_support`) is the distractor in 99.6% of the 114 held-out groups (chance 11%). VGGT's own confidence ranks a distractor in the reference position as the *most* reliable view.
+- **Caveats:**
+  - the isolated-view result is fr1_room against the other sequences;
+  - clean and overlap have too few failures (5 and 4);
+  - the pre-specified combination does no better than the baseline.
+
 ## π³ (after the VGGT pipeline works end to end)
 
 - `Pi3.from_pretrained("yyfz233/Pi3")`. Outputs: camera-to-world poses (convert to world-to-camera), confidence logits (apply sigmoid), and local/global points.
@@ -221,7 +243,7 @@ Thursdays 10 and 17 Dec still have VAMR lectures (8:00–9:45, L13 visual-inerti
 | Fri 11 – Sun 13 Dec | **GPU session 1** ([guide](gpu_session.md)): verify the VGGT adapter, clean baseline in both intrinsics modes, choose the mode; start WP2 manifests | **WP1 baseline numbers exist** ✅ (session 1 ran on 8 Dec; WP2 code and manifest generator ready 11 Dec) |
 | Mon 14 – Tue 15 Dec | **GPU session 2** (`run_wp2_sweep.sh`): WP2 manifests and the full VGGT sweep | WP2 result tables in `results/wp2/` ✅ (session 2 ran on 11 Dec) |
 | Wed 16 – Thu 17 Dec | WP3 must-have scores (incl. epipolar check), input-only baselines; **GPU session 3** (`run_wp3_scores.sh`) | ✅ Done early (11 Dec): scores for all 1,124 groups |
-| Fri 18 Dec | WP4 first pass; π³ adapter; **report skeleton** (section headings, figure list, Method draft) | |
+| Fri 18 Dec | WP4 first pass; π³ adapter; **report skeleton** (section headings, figure list, Method draft) | WP4 first pass ✅ done early (11 Dec) |
 | Sat 19 – Sun 20 Dec | **GPU session 4**: π³ sweep (+ stability passes); finish WP4 | |
 | **Mon 21 Dec** | **Experiment freeze.** Only figures and analysis from here. Commit manifests and result tables | |
 | Tue 22 – Thu 24 Dec | Figures, 8-page report, supplementary, README "Reproducing the results", implementation log | **Team target: report + repo complete** |

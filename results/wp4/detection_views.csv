@@ -1,0 +1,286 @@
+split,kind,position,score,family,n_groups,n_views,auroc,auprc,top1,top1_chance
+held-out,all,all,dconf_mean,confidence,114,1026,0.7216,0.3499,0.7368,0.1111
+held-out,all,all,dconf_median,confidence,114,1026,0.7004,0.3130,0.5500,0.1111
+held-out,all,all,dconf_q10,confidence,114,1026,0.6036,0.1379,0.2064,0.1111
+held-out,all,all,pconf_mean,confidence,114,1026,0.6554,0.1661,0.5088,0.1111
+held-out,all,all,pconf_median,confidence,114,1026,0.6566,0.1541,0.5217,0.1111
+held-out,all,all,pconf_q10,confidence,114,1026,0.6440,0.1517,0.3095,0.1111
+held-out,all,all,dp_err_median,depth-point,114,1026,0.6461,0.1619,0.4912,0.1111
+held-out,all,all,dp_agree,depth-point,114,1026,0.6254,0.1552,0.5088,0.1111
+held-out,all,all,mv_agree,multi-view,114,1026,0.9928,0.9594,0.9605,0.1111
+held-out,all,all,mv_support,multi-view,114,1026,0.9985,0.9808,0.9956,0.1111
+held-out,all,all,epi_inlier,epipolar,114,1026,0.9736,0.8319,0.9561,0.1111
+held-out,all,all,epi_sampson,epipolar,114,1026,0.9776,0.8618,0.9298,0.1111
+held-out,all,all,ref_rot_err,two-view ref.,114,1026,0.9939,0.9231,0.9693,0.1111
+held-out,all,all,ref_trans_err,two-view ref.,114,1026,0.9523,0.8156,0.9254,0.1111
+held-out,all,all,ref5_rot_err,two-view ref.,114,1026,0.9881,0.9078,0.9649,0.1111
+held-out,all,all,ref5_trans_err,two-view ref.,114,1026,0.9198,0.7053,0.8070,0.1111
+held-out,all,all,in_matches,input-only,114,1026,0.9810,0.8600,0.9561,0.1111
+held-out,all,all,in_sharpness,input-only,114,1026,0.5163,0.1096,0.2281,0.1111
+held-out,all,all,combo_rank,combination,114,1026,0.9212,0.6330,0.8772,0.1111
+held-out,hard,first,dconf_mean,confidence,20,180,0.5034,0.1534,0.5000,0.1111
+held-out,hard,first,dconf_median,confidence,20,180,0.5284,0.1432,0.5000,0.1111
+held-out,hard,first,dconf_q10,confidence,20,180,0.5062,0.1142,0.1368,0.1111
+held-out,hard,first,pconf_mean,confidence,20,180,0.2203,0.0716,0.0500,0.1111
+held-out,hard,first,pconf_median,confidence,20,180,0.2675,0.0745,0.0556,0.1111
+held-out,hard,first,pconf_q10,confidence,20,180,0.4541,0.1019,0.1535,0.1111
+held-out,hard,first,dp_err_median,depth-point,20,180,0.0122,0.0606,0.0000,0.1111
+held-out,hard,first,dp_agree,depth-point,20,180,0.1163,0.0644,0.0500,0.1111
+held-out,hard,first,mv_agree,multi-view,20,180,1.0000,1.0000,1.0000,0.1111
+held-out,hard,first,mv_support,multi-view,20,180,1.0000,1.0000,1.0000,0.1111
+held-out,hard,first,epi_inlier,epipolar,20,180,0.9894,0.9321,1.0000,0.1111
+held-out,hard,first,epi_sampson,epipolar,20,180,0.9750,0.8023,0.9500,0.1111
+held-out,hard,first,ref_rot_err,two-view ref.,20,180,0.9956,0.9306,0.9750,0.1111
+held-out,hard,first,ref_trans_err,two-view ref.,20,180,0.9437,0.7779,0.9250,0.1111
+held-out,hard,first,ref5_rot_err,two-view ref.,20,180,0.9959,0.9657,1.0000,0.1111
+held-out,hard,first,ref5_trans_err,two-view ref.,20,180,0.9197,0.6999,0.7500,0.1111
+held-out,hard,first,in_matches,input-only,20,180,0.9792,0.7989,0.9500,0.1111
+held-out,hard,first,in_sharpness,input-only,20,180,0.4519,0.1118,0.2500,0.1111
+held-out,hard,first,combo_rank,combination,20,180,0.8066,0.2487,0.7500,0.1111
+held-out,hard,middle,dconf_mean,confidence,20,180,0.8150,0.3458,0.7500,0.1111
+held-out,hard,middle,dconf_median,confidence,20,180,0.7534,0.2281,0.5250,0.1111
+held-out,hard,middle,dconf_q10,confidence,20,180,0.5153,0.1153,0.1394,0.1111
+held-out,hard,middle,pconf_mean,confidence,20,180,0.9303,0.8213,1.0000,0.1111
+held-out,hard,middle,pconf_median,confidence,20,180,0.9131,0.7518,1.0000,0.1111
+held-out,hard,middle,pconf_q10,confidence,20,180,0.7544,0.2218,0.3986,0.1111
+held-out,hard,middle,dp_err_median,depth-point,20,180,0.9909,0.9602,0.9500,0.1111
+held-out,hard,middle,dp_agree,depth-point,20,180,0.9244,0.8140,0.9500,0.1111
+held-out,hard,middle,mv_agree,multi-view,20,180,1.0000,1.0000,1.0000,0.1111
+held-out,hard,middle,mv_support,multi-view,20,180,1.0000,1.0000,1.0000,0.1111
+held-out,hard,middle,epi_inlier,epipolar,20,180,1.0000,1.0000,1.0000,0.1111
+held-out,hard,middle,epi_sampson,epipolar,20,180,0.9750,0.7901,0.9000,0.1111
+held-out,hard,middle,ref_rot_err,two-view ref.,20,180,0.9958,0.9339,0.9750,0.1111
+held-out,hard,middle,ref_trans_err,two-view ref.,20,180,0.9733,0.8555,0.9250,0.1111
+held-out,hard,middle,ref5_rot_err,two-view ref.,20,180,0.9944,0.9437,1.0000,0.1111
+held-out,hard,middle,ref5_trans_err,two-view ref.,20,180,0.9353,0.6802,0.9000,0.1111
+held-out,hard,middle,in_matches,input-only,20,180,0.9769,0.7472,0.9000,0.1111
+held-out,hard,middle,in_sharpness,input-only,20,180,0.4519,0.1118,0.2500,0.1111
+held-out,hard,middle,combo_rank,combination,20,180,0.9950,0.9578,1.0000,0.1111
+held-out,unrelated,first,dconf_mean,confidence,37,333,0.6725,0.3418,0.6216,0.1111
+held-out,unrelated,first,dconf_median,confidence,37,333,0.6643,0.3272,0.4985,0.1111
+held-out,unrelated,first,dconf_q10,confidence,37,333,0.6436,0.1492,0.2178,0.1111
+held-out,unrelated,first,pconf_mean,confidence,37,333,0.0679,0.0608,0.0000,0.1111
+held-out,unrelated,first,pconf_median,confidence,37,333,0.2569,0.0736,0.0549,0.1111
+held-out,unrelated,first,pconf_q10,confidence,37,333,0.4730,0.1060,0.1051,0.1111
+held-out,unrelated,first,dp_err_median,depth-point,37,333,0.0771,0.0609,0.0000,0.1111
+held-out,unrelated,first,dp_agree,depth-point,37,333,0.0946,0.0614,0.0270,0.1111
+held-out,unrelated,first,mv_agree,multi-view,37,333,0.9558,0.8486,0.8784,0.1111
+held-out,unrelated,first,mv_support,multi-view,37,333,0.9949,0.9416,0.9865,0.1111
+held-out,unrelated,first,epi_inlier,epipolar,37,333,0.9257,0.7540,0.8649,0.1111
+held-out,unrelated,first,epi_sampson,epipolar,37,333,0.9692,0.8906,0.8919,0.1111
+held-out,unrelated,first,ref_rot_err,two-view ref.,37,333,0.9890,0.9081,0.9595,0.1111
+held-out,unrelated,first,ref_trans_err,two-view ref.,37,333,0.9213,0.8032,0.8784,0.1111
+held-out,unrelated,first,ref5_rot_err,two-view ref.,37,333,0.9852,0.9329,0.9730,0.1111
+held-out,unrelated,first,ref5_trans_err,two-view ref.,37,333,0.8859,0.7002,0.6757,0.1111
+held-out,unrelated,first,in_matches,input-only,37,333,0.9813,0.8914,0.9730,0.1111
+held-out,unrelated,first,in_sharpness,input-only,37,333,0.5590,0.1180,0.2162,0.1111
+held-out,unrelated,first,combo_rank,combination,37,333,0.8431,0.4026,0.7568,0.1111
+held-out,unrelated,middle,dconf_mean,confidence,37,333,0.9481,0.8584,0.9730,0.1111
+held-out,unrelated,middle,dconf_median,confidence,37,333,0.8743,0.5439,0.6419,0.1111
+held-out,unrelated,middle,dconf_q10,confidence,37,333,0.6622,0.1561,0.2690,0.1111
+held-out,unrelated,middle,pconf_mean,confidence,37,333,1.0000,1.0000,1.0000,0.1111
+held-out,unrelated,middle,pconf_median,confidence,37,333,0.9945,0.9343,0.9820,0.1111
+held-out,unrelated,middle,pconf_q10,confidence,37,333,0.8480,0.2913,0.5501,0.1111
+held-out,unrelated,middle,dp_err_median,depth-point,37,333,1.0000,1.0000,1.0000,0.1111
+held-out,unrelated,middle,dp_agree,depth-point,37,333,1.0000,1.0000,1.0000,0.1111
+held-out,unrelated,middle,mv_agree,multi-view,37,333,1.0000,1.0000,1.0000,0.1111
+held-out,unrelated,middle,mv_support,multi-view,37,333,1.0000,1.0000,1.0000,0.1111
+held-out,unrelated,middle,epi_inlier,epipolar,37,333,0.9996,0.9974,1.0000,0.1111
+held-out,unrelated,middle,epi_sampson,epipolar,37,333,0.9832,0.8907,0.9730,0.1111
+held-out,unrelated,middle,ref_rot_err,two-view ref.,37,333,0.9949,0.9270,0.9730,0.1111
+held-out,unrelated,middle,ref_trans_err,two-view ref.,37,333,0.9722,0.8437,0.9730,0.1111
+held-out,unrelated,middle,ref5_rot_err,two-view ref.,37,333,0.9861,0.8747,0.9189,0.1111
+held-out,unrelated,middle,ref5_trans_err,two-view ref.,37,333,0.9572,0.7618,0.9189,0.1111
+held-out,unrelated,middle,in_matches,input-only,37,333,0.9832,0.8868,0.9730,0.1111
+held-out,unrelated,middle,in_sharpness,input-only,37,333,0.5590,0.1180,0.2162,0.1111
+held-out,unrelated,middle,combo_rank,combination,37,333,0.9996,0.9970,1.0000,0.1111
+dev,all,all,dconf_mean,confidence,34,306,0.7422,0.4643,0.7059,0.1111
+dev,all,all,dconf_median,confidence,34,306,0.7591,0.4764,0.6765,0.1111
+dev,all,all,dconf_q10,confidence,34,306,0.6020,0.1413,0.1797,0.1111
+dev,all,all,pconf_mean,confidence,34,306,0.6539,0.2790,0.5294,0.1111
+dev,all,all,pconf_median,confidence,34,306,0.6519,0.1450,0.5458,0.1111
+dev,all,all,pconf_q10,confidence,34,306,0.6389,0.1493,0.3365,0.1111
+dev,all,all,dp_err_median,depth-point,34,306,0.6318,0.1786,0.5000,0.1111
+dev,all,all,dp_agree,depth-point,34,306,0.5939,0.1314,0.5000,0.1111
+dev,all,all,mv_agree,multi-view,34,306,0.9773,0.8839,0.9559,0.1111
+dev,all,all,mv_support,multi-view,34,306,0.9974,0.9572,0.9853,0.1111
+dev,all,all,epi_inlier,epipolar,34,306,0.9769,0.8377,0.8824,0.1111
+dev,all,all,epi_sampson,epipolar,34,306,0.9785,0.8047,0.9412,0.1111
+dev,all,all,ref_rot_err,two-view ref.,34,306,0.9982,0.9855,1.0000,0.1111
+dev,all,all,ref_trans_err,two-view ref.,34,306,0.9617,0.8709,0.8824,0.1111
+dev,all,all,ref5_rot_err,two-view ref.,34,306,0.9991,0.9925,0.9706,0.1111
+dev,all,all,ref5_trans_err,two-view ref.,34,306,0.9567,0.7560,0.8529,0.1111
+dev,all,all,in_matches,input-only,34,306,1.0000,1.0000,1.0000,0.1111
+dev,all,all,in_sharpness,input-only,34,306,0.4083,0.0916,0.0000,0.1111
+dev,all,all,combo_rank,combination,34,306,0.9281,0.6973,0.8824,0.1111
+dev,hard,first,dconf_mean,confidence,2,18,0.5000,0.1556,0.5000,0.1111
+dev,hard,first,dconf_median,confidence,2,18,0.5000,0.1556,0.5000,0.1111
+dev,hard,first,dconf_q10,confidence,2,18,0.6562,0.2111,0.0000,0.1111
+dev,hard,first,pconf_mean,confidence,2,18,0.5000,0.1556,0.5000,0.1111
+dev,hard,first,pconf_median,confidence,2,18,0.5000,0.1556,0.5000,0.1111
+dev,hard,first,pconf_q10,confidence,2,18,0.4688,0.1465,0.0000,0.1111
+dev,hard,first,dp_err_median,depth-point,2,18,0.0625,0.0889,0.0000,0.1111
+dev,hard,first,dp_agree,depth-point,2,18,0.3125,0.1167,0.0000,0.1111
+dev,hard,first,mv_agree,multi-view,2,18,1.0000,1.0000,1.0000,0.1111
+dev,hard,first,mv_support,multi-view,2,18,1.0000,1.0000,1.0000,0.1111
+dev,hard,first,epi_inlier,epipolar,2,18,1.0000,1.0000,1.0000,0.1111
+dev,hard,first,epi_sampson,epipolar,2,18,1.0000,1.0000,1.0000,0.1111
+dev,hard,first,ref_rot_err,two-view ref.,2,18,1.0000,1.0000,1.0000,0.1111
+dev,hard,first,ref_trans_err,two-view ref.,2,18,1.0000,1.0000,1.0000,0.1111
+dev,hard,first,ref5_rot_err,two-view ref.,2,18,1.0000,1.0000,1.0000,0.1111
+dev,hard,first,ref5_trans_err,two-view ref.,2,18,1.0000,1.0000,1.0000,0.1111
+dev,hard,first,in_matches,input-only,2,18,1.0000,1.0000,1.0000,0.1111
+dev,hard,first,in_sharpness,input-only,2,18,0.3125,0.1186,0.0000,0.1111
+dev,hard,first,combo_rank,combination,2,18,0.8125,0.3250,0.5000,0.1111
+dev,hard,middle,dconf_mean,confidence,2,18,1.0000,1.0000,1.0000,0.1111
+dev,hard,middle,dconf_median,confidence,2,18,0.9375,0.5833,0.5000,0.1111
+dev,hard,middle,dconf_q10,confidence,2,18,0.3438,0.1303,0.0000,0.1111
+dev,hard,middle,pconf_mean,confidence,2,18,1.0000,1.0000,1.0000,0.1111
+dev,hard,middle,pconf_median,confidence,2,18,1.0000,1.0000,1.0000,0.1111
+dev,hard,middle,pconf_q10,confidence,2,18,0.9375,0.7500,1.0000,0.1111
+dev,hard,middle,dp_err_median,depth-point,2,18,1.0000,1.0000,1.0000,0.1111
+dev,hard,middle,dp_agree,depth-point,2,18,0.9375,0.7500,1.0000,0.1111
+dev,hard,middle,mv_agree,multi-view,2,18,1.0000,1.0000,1.0000,0.1111
+dev,hard,middle,mv_support,multi-view,2,18,1.0000,1.0000,1.0000,0.1111
+dev,hard,middle,epi_inlier,epipolar,2,18,1.0000,1.0000,1.0000,0.1111
+dev,hard,middle,epi_sampson,epipolar,2,18,1.0000,1.0000,1.0000,0.1111
+dev,hard,middle,ref_rot_err,two-view ref.,2,18,1.0000,1.0000,1.0000,0.1111
+dev,hard,middle,ref_trans_err,two-view ref.,2,18,0.9688,0.8333,1.0000,0.1111
+dev,hard,middle,ref5_rot_err,two-view ref.,2,18,1.0000,1.0000,1.0000,0.1111
+dev,hard,middle,ref5_trans_err,two-view ref.,2,18,1.0000,1.0000,1.0000,0.1111
+dev,hard,middle,in_matches,input-only,2,18,1.0000,1.0000,1.0000,0.1111
+dev,hard,middle,in_sharpness,input-only,2,18,0.3125,0.1186,0.0000,0.1111
+dev,hard,middle,combo_rank,combination,2,18,1.0000,1.0000,1.0000,0.1111
+dev,unrelated,first,dconf_mean,confidence,15,135,0.5422,0.4486,0.4000,0.1111
+dev,unrelated,first,dconf_median,confidence,15,135,0.5689,0.4408,0.4667,0.1111
+dev,unrelated,first,dconf_q10,confidence,15,135,0.5878,0.1341,0.1870,0.1111
+dev,unrelated,first,pconf_mean,confidence,15,135,0.0206,0.0617,0.0000,0.1111
+dev,unrelated,first,pconf_median,confidence,15,135,0.1667,0.0667,0.0370,0.1111
+dev,unrelated,first,pconf_q10,confidence,15,135,0.4000,0.0936,0.0889,0.1111
+dev,unrelated,first,dp_err_median,depth-point,15,135,0.0150,0.0616,0.0000,0.1111
+dev,unrelated,first,dp_agree,depth-point,15,135,0.0094,0.0615,0.0000,0.1111
+dev,unrelated,first,mv_agree,multi-view,15,135,0.9556,0.7902,0.9000,0.1111
+dev,unrelated,first,mv_support,multi-view,15,135,0.9939,0.9040,0.9667,0.1111
+dev,unrelated,first,epi_inlier,epipolar,15,135,0.9450,0.7368,0.7333,0.1111
+dev,unrelated,first,epi_sampson,epipolar,15,135,0.9567,0.7190,0.8667,0.1111
+dev,unrelated,first,ref_rot_err,two-view ref.,15,135,0.9967,0.9749,1.0000,0.1111
+dev,unrelated,first,ref_trans_err,two-view ref.,15,135,0.9389,0.8531,0.8000,0.1111
+dev,unrelated,first,ref5_rot_err,two-view ref.,15,135,0.9994,0.9958,0.9333,0.1111
+dev,unrelated,first,ref5_trans_err,two-view ref.,15,135,0.9117,0.6273,0.7333,0.1111
+dev,unrelated,first,in_matches,input-only,15,135,1.0000,1.0000,1.0000,0.1111
+dev,unrelated,first,in_sharpness,input-only,15,135,0.4161,0.0934,0.0000,0.1111
+dev,unrelated,first,combo_rank,combination,15,135,0.7986,0.4789,0.6333,0.1111
+dev,unrelated,middle,dconf_mean,confidence,15,135,0.9972,0.9815,1.0000,0.1111
+dev,unrelated,middle,dconf_median,confidence,15,135,0.9850,0.8915,0.9333,0.1111
+dev,unrelated,middle,dconf_q10,confidence,15,135,0.6606,0.1665,0.2203,0.1111
+dev,unrelated,middle,pconf_mean,confidence,15,135,1.0000,1.0000,1.0000,0.1111
+dev,unrelated,middle,pconf_median,confidence,15,135,1.0000,1.0000,1.0000,0.1111
+dev,unrelated,middle,pconf_q10,confidence,15,135,0.8750,0.3333,0.5406,0.1111
+dev,unrelated,middle,dp_err_median,depth-point,15,135,1.0000,1.0000,1.0000,0.1111
+dev,unrelated,middle,dp_agree,depth-point,15,135,1.0000,1.0000,1.0000,0.1111
+dev,unrelated,middle,mv_agree,multi-view,15,135,1.0000,1.0000,1.0000,0.1111
+dev,unrelated,middle,mv_support,multi-view,15,135,1.0000,1.0000,1.0000,0.1111
+dev,unrelated,middle,epi_inlier,epipolar,15,135,1.0000,1.0000,1.0000,0.1111
+dev,unrelated,middle,epi_sampson,epipolar,15,135,0.9978,0.9815,1.0000,0.1111
+dev,unrelated,middle,ref_rot_err,two-view ref.,15,135,0.9989,0.9914,1.0000,0.1111
+dev,unrelated,middle,ref_trans_err,two-view ref.,15,135,0.9817,0.9186,0.9333,0.1111
+dev,unrelated,middle,ref5_rot_err,two-view ref.,15,135,1.0000,1.0000,1.0000,0.1111
+dev,unrelated,middle,ref5_trans_err,two-view ref.,15,135,0.9844,0.9006,0.9333,0.1111
+dev,unrelated,middle,in_matches,input-only,15,135,1.0000,1.0000,1.0000,0.1111
+dev,unrelated,middle,in_sharpness,input-only,15,135,0.4161,0.0934,0.0000,0.1111
+dev,unrelated,middle,combo_rank,combination,15,135,1.0000,1.0000,1.0000,0.1111
+all,all,all,dconf_mean,confidence,148,1332,0.7293,0.3621,0.7297,0.1111
+all,all,all,dconf_median,confidence,148,1332,0.7146,0.3332,0.5790,0.1111
+all,all,all,dconf_q10,confidence,148,1332,0.6033,0.1385,0.2003,0.1111
+all,all,all,pconf_mean,confidence,148,1332,0.6555,0.1782,0.5135,0.1111
+all,all,all,pconf_median,confidence,148,1332,0.6555,0.1506,0.5272,0.1111
+all,all,all,pconf_q10,confidence,148,1332,0.6429,0.1511,0.3157,0.1111
+all,all,all,dp_err_median,depth-point,148,1332,0.6483,0.1556,0.4932,0.1111
+all,all,all,dp_agree,depth-point,148,1332,0.6230,0.1475,0.5068,0.1111
+all,all,all,mv_agree,multi-view,148,1332,0.9898,0.9422,0.9595,0.1111
+all,all,all,mv_support,multi-view,148,1332,0.9982,0.9749,0.9932,0.1111
+all,all,all,epi_inlier,epipolar,148,1332,0.9732,0.8303,0.9392,0.1111
+all,all,all,epi_sampson,epipolar,148,1332,0.9778,0.8491,0.9324,0.1111
+all,all,all,ref_rot_err,two-view ref.,148,1332,0.9947,0.9349,0.9764,0.1111
+all,all,all,ref_trans_err,two-view ref.,148,1332,0.9539,0.8237,0.9155,0.1111
+all,all,all,ref5_rot_err,two-view ref.,148,1332,0.9907,0.9272,0.9662,0.1111
+all,all,all,ref5_trans_err,two-view ref.,148,1332,0.9270,0.7095,0.8176,0.1111
+all,all,all,in_matches,input-only,148,1332,0.9855,0.8848,0.9662,0.1111
+all,all,all,in_sharpness,input-only,148,1332,0.4919,0.1019,0.1757,0.1111
+all,all,all,combo_rank,combination,148,1332,0.9216,0.6405,0.8581,0.1111
+all,hard,first,dconf_mean,confidence,22,198,0.5028,0.1490,0.5000,0.1111
+all,hard,first,dconf_median,confidence,22,198,0.5336,0.1414,0.5000,0.1111
+all,hard,first,dconf_q10,confidence,22,198,0.4994,0.1120,0.1244,0.1111
+all,hard,first,pconf_mean,confidence,22,198,0.2368,0.0728,0.0909,0.1111
+all,hard,first,pconf_median,confidence,22,198,0.2800,0.0755,0.0960,0.1111
+all,hard,first,pconf_q10,confidence,22,198,0.4442,0.0990,0.1395,0.1111
+all,hard,first,dp_err_median,depth-point,22,198,0.0294,0.0610,0.0000,0.1111
+all,hard,first,dp_agree,depth-point,22,198,0.1351,0.0654,0.0455,0.1111
+all,hard,first,mv_agree,multi-view,22,198,0.9954,0.9795,1.0000,0.1111
+all,hard,first,mv_support,multi-view,22,198,1.0000,1.0000,1.0000,0.1111
+all,hard,first,epi_inlier,epipolar,22,198,0.9892,0.9316,1.0000,0.1111
+all,hard,first,epi_sampson,epipolar,22,198,0.9775,0.8120,0.9545,0.1111
+all,hard,first,ref_rot_err,two-view ref.,22,198,0.9961,0.9387,0.9773,0.1111
+all,hard,first,ref_trans_err,two-view ref.,22,198,0.9486,0.8019,0.9318,0.1111
+all,hard,first,ref5_rot_err,two-view ref.,22,198,0.9964,0.9690,1.0000,0.1111
+all,hard,first,ref5_trans_err,two-view ref.,22,198,0.9236,0.6931,0.7727,0.1111
+all,hard,first,in_matches,input-only,22,198,0.9813,0.8121,0.9545,0.1111
+all,hard,first,in_sharpness,input-only,22,198,0.4403,0.1034,0.2273,0.1111
+all,hard,first,combo_rank,combination,22,198,0.7997,0.2636,0.7273,0.1111
+all,hard,middle,dconf_mean,confidence,22,198,0.8270,0.3479,0.7727,0.1111
+all,hard,middle,dconf_median,confidence,22,198,0.7709,0.2353,0.5227,0.1111
+all,hard,middle,dconf_q10,confidence,22,198,0.5040,0.1129,0.1267,0.1111
+all,hard,middle,pconf_mean,confidence,22,198,0.9272,0.8090,1.0000,0.1111
+all,hard,middle,pconf_median,confidence,22,198,0.9153,0.7495,1.0000,0.1111
+all,hard,middle,pconf_q10,confidence,22,198,0.7672,0.2317,0.4533,0.1111
+all,hard,middle,dp_err_median,depth-point,22,198,0.9923,0.9635,0.9545,0.1111
+all,hard,middle,dp_agree,depth-point,22,198,0.9199,0.8008,0.9545,0.1111
+all,hard,middle,mv_agree,multi-view,22,198,1.0000,1.0000,1.0000,0.1111
+all,hard,middle,mv_support,multi-view,22,198,1.0000,1.0000,1.0000,0.1111
+all,hard,middle,epi_inlier,epipolar,22,198,1.0000,1.0000,1.0000,0.1111
+all,hard,middle,epi_sampson,epipolar,22,198,0.9770,0.7965,0.9091,0.1111
+all,hard,middle,ref_rot_err,two-view ref.,22,198,0.9960,0.9358,0.9773,0.1111
+all,hard,middle,ref_trans_err,two-view ref.,22,198,0.9712,0.8457,0.9318,0.1111
+all,hard,middle,ref5_rot_err,two-view ref.,22,198,0.9951,0.9505,1.0000,0.1111
+all,hard,middle,ref5_trans_err,two-view ref.,22,198,0.9414,0.6884,0.9091,0.1111
+all,hard,middle,in_matches,input-only,22,198,0.9788,0.7577,0.9091,0.1111
+all,hard,middle,in_sharpness,input-only,22,198,0.4403,0.1034,0.2273,0.1111
+all,hard,middle,combo_rank,combination,22,198,0.9951,0.9567,1.0000,0.1111
+all,unrelated,first,dconf_mean,confidence,52,468,0.6399,0.3358,0.5577,0.1111
+all,unrelated,first,dconf_median,confidence,52,468,0.6365,0.3336,0.4893,0.1111
+all,unrelated,first,dconf_q10,confidence,52,468,0.6274,0.1446,0.2089,0.1111
+all,unrelated,first,pconf_mean,confidence,52,468,0.0529,0.0598,0.0000,0.1111
+all,unrelated,first,pconf_median,confidence,52,468,0.2297,0.0705,0.0498,0.1111
+all,unrelated,first,pconf_q10,confidence,52,468,0.4519,0.1021,0.1004,0.1111
+all,unrelated,first,dp_err_median,depth-point,52,468,0.0604,0.0600,0.0000,0.1111
+all,unrelated,first,dp_agree,depth-point,52,468,0.0714,0.0603,0.0192,0.1111
+all,unrelated,first,mv_agree,multi-view,52,468,0.9558,0.8276,0.8846,0.1111
+all,unrelated,first,mv_support,multi-view,52,468,0.9947,0.9303,0.9808,0.1111
+all,unrelated,first,epi_inlier,epipolar,52,468,0.9289,0.7452,0.8269,0.1111
+all,unrelated,first,epi_sampson,epipolar,52,468,0.9667,0.8464,0.8846,0.1111
+all,unrelated,first,ref_rot_err,two-view ref.,52,468,0.9909,0.9260,0.9712,0.1111
+all,unrelated,first,ref_trans_err,two-view ref.,52,468,0.9264,0.8117,0.8558,0.1111
+all,unrelated,first,ref5_rot_err,two-view ref.,52,468,0.9887,0.9481,0.9615,0.1111
+all,unrelated,first,ref5_trans_err,two-view ref.,52,468,0.8912,0.6749,0.6923,0.1111
+all,unrelated,first,in_matches,input-only,52,468,0.9869,0.9120,0.9808,0.1111
+all,unrelated,first,in_sharpness,input-only,52,468,0.5178,0.1065,0.1538,0.1111
+all,unrelated,first,combo_rank,combination,52,468,0.8328,0.3877,0.7115,0.1111
+all,unrelated,middle,dconf_mean,confidence,52,468,0.9491,0.8288,0.9808,0.1111
+all,unrelated,middle,dconf_median,confidence,52,468,0.8943,0.5696,0.7260,0.1111
+all,unrelated,middle,dconf_q10,confidence,52,468,0.6655,0.1591,0.2549,0.1111
+all,unrelated,middle,pconf_mean,confidence,52,468,1.0000,1.0000,1.0000,0.1111
+all,unrelated,middle,pconf_median,confidence,52,468,0.9951,0.9449,0.9872,0.1111
+all,unrelated,middle,pconf_q10,confidence,52,468,0.8558,0.3023,0.5474,0.1111
+all,unrelated,middle,dp_err_median,depth-point,52,468,1.0000,1.0000,1.0000,0.1111
+all,unrelated,middle,dp_agree,depth-point,52,468,1.0000,1.0000,1.0000,0.1111
+all,unrelated,middle,mv_agree,multi-view,52,468,1.0000,1.0000,1.0000,0.1111
+all,unrelated,middle,mv_support,multi-view,52,468,1.0000,1.0000,1.0000,0.1111
+all,unrelated,middle,epi_inlier,epipolar,52,468,0.9998,0.9986,1.0000,0.1111
+all,unrelated,middle,epi_sampson,epipolar,52,468,0.9875,0.9166,0.9808,0.1111
+all,unrelated,middle,ref_rot_err,two-view ref.,52,468,0.9959,0.9422,0.9808,0.1111
+all,unrelated,middle,ref_trans_err,two-view ref.,52,468,0.9741,0.8559,0.9615,0.1111
+all,unrelated,middle,ref5_rot_err,two-view ref.,52,468,0.9897,0.9050,0.9423,0.1111
+all,unrelated,middle,ref5_trans_err,two-view ref.,52,468,0.9640,0.7860,0.9231,0.1111
+all,unrelated,middle,in_matches,input-only,52,468,0.9876,0.9071,0.9808,0.1111
+all,unrelated,middle,in_sharpness,input-only,52,468,0.5178,0.1065,0.1538,0.1111
+all,unrelated,middle,combo_rank,combination,52,468,0.9996,0.9969,1.0000,0.1111
