@@ -144,7 +144,7 @@ Each scenario is a JSONL **manifest** (group id, sequence, timestamps, perturbat
 
 - **Failure classes for WP3/WP4:** distractor at position 0, and all-view blur ≥ 30 px. Clean groups and the clean controls are the negatives.
 - **Hidden failures exist:** with a distractor first, the poses break while the depth stays normal. 75% of the failing distractor groups keep their group AbsRel within the clean 90th percentile (blur: 14%). Proposed definition: AUC@30 < 0.7 with group AbsRel ≤ 6.5% (clean 90th percentile).
-- **Overlap gives graded difficulty, not failures:** rotation error and scale spread grow as overlap falls (ρ = −0.70), but 8-view groups at strides ≤ 45 always keep a neighbour for every view. Added (11 Dec): an "isolated" set (`make_scenarios.py isolated`, strides 20–180, `overlap_best_min` < 0.1), built and run in GPU session 3.
+- **Overlap gives graded difficulty, not failures:** rotation error and scale spread grow as overlap falls (ρ = −0.70), but 8-view groups at strides ≤ 45 always keep a neighbour for every view. Added (11 Dec): an "isolated" set (`make_scenarios.py isolated`, strides 20–180, `overlap_best_min` < 0.1), run in GPU session 3: 24 groups, 9 failures, all of them fr1_room (9 of its 10 groups); the 10 fr3_long_office groups all succeed. Isolation alone does not break VGGT.
 - Under blur the focal length breaks first (error 2% → 46% at 50 px on all views).
 - Hard distractors exist for 22 of 52 bases (none in fr1_xyz and fr2_desk).
 
@@ -180,6 +180,21 @@ Higher score = more reliable. Each score is computed per view and per group.
 - **8-point vs. 5-point reference** (fr1_xyz, 164 pairs, ground-truth poses): without refinement the 8-point pipeline is worse (median 1.8° rotation, 15° translation direction vs. 1.4° / 7.3°). The refinement brings it to 1.2° / 6.7°, but its tail stays heavier (90th percentile rotation 7° vs. 3.5°). Both are kept; WP4 reports which one separates failures better. The 8-point algorithm is degenerate for planar scenes (the rendered-plane test uses the 5-point columns).
 - Runtime: about 2.5 s per 8-view group on one core (the 8-point RANSAC with refinement takes ~80 ms per pair).
 
+**Results** (GPU session 3, 11 Dec, `results/wp3/`; details in the [log](implementation_log.md)): errors and scores for all 1,124 groups from the same predictions. Errors are byte-identical to session 2. Medians per scenario level:
+
+| Level | Fail | `dconf_mean` | `epi_inlier` | `mv_support_min` | `ref_rot_err` |
+|---|---|---|---|---|---|
+| clean | 3% | 1.11 | 0.89 | 0.76 | 0.6° |
+| overlap < 0.2 | 3% | 1.06 | 0.68 | 0.52 | 2.6° |
+| isolated | 38% | 0.78 | 0.13 | 0.04 | 30° |
+| blur, all views 50 px | 92% | 0.28 | 0.64 | 0.67 | 4.5° |
+| distractor, unrelated | 49% | 0.19 | 0.54 | 0.00 | 2.0° |
+| distractor, hard | 32% | 0.61 | 0.64 | 0.00 | 1.9° |
+
+- All scores react to the failing levels. Whether they separate failed from successful groups within a level is WP4.
+- `mv_support_min` is 0 for every distractor group: it detects the unconfirmed view, not the failure. The input-only sharpness drops with blur as much as the model scores.
+- The 8-point reference has the lower floor on clean predictions (0.6° vs. 1.1° for the 5-point one).
+
 ## WP4: Failure-detection evaluation
 
 - AUROC, AUPRC and Spearman ρ (score vs. error).
@@ -205,7 +220,7 @@ Thursdays 10 and 17 Dec still have VAMR lectures (8:00–9:45, L13 visual-inerti
 | Tue 8 – Thu 10 Dec | WP1 foundations: deps, TUM loader, geometry, metrics, OracleModel, unit tests | Oracle check on real fr1_xyz gives zero error ✅ |
 | Fri 11 – Sun 13 Dec | **GPU session 1** ([guide](gpu_session.md)): verify the VGGT adapter, clean baseline in both intrinsics modes, choose the mode; start WP2 manifests | **WP1 baseline numbers exist** ✅ (session 1 ran on 8 Dec; WP2 code and manifest generator ready 11 Dec) |
 | Mon 14 – Tue 15 Dec | **GPU session 2** (`run_wp2_sweep.sh`): WP2 manifests and the full VGGT sweep | WP2 result tables in `results/wp2/` ✅ (session 2 ran on 11 Dec) |
-| Wed 16 – Thu 17 Dec | WP3 must-have scores (incl. epipolar check), input-only baselines; **GPU session 3** (`run_wp3_scores.sh`) | Scores for all groups (code ready 11 Dec; session 3 can run any time) |
+| Wed 16 – Thu 17 Dec | WP3 must-have scores (incl. epipolar check), input-only baselines; **GPU session 3** (`run_wp3_scores.sh`) | ✅ Done early (11 Dec): scores for all 1,124 groups |
 | Fri 18 Dec | WP4 first pass; π³ adapter; **report skeleton** (section headings, figure list, Method draft) | |
 | Sat 19 – Sun 20 Dec | **GPU session 4**: π³ sweep (+ stability passes); finish WP4 | |
 | **Mon 21 Dec** | **Experiment freeze.** Only figures and analysis from here. Commit manifests and result tables | |

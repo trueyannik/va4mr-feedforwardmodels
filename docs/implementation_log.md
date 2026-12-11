@@ -24,6 +24,54 @@ Entry template (copy above the latest entry):
 -
 -->
 
+## 2026-12-11 – GPU session 3: WP3 scores for all scenarios
+
+**Done**
+- Ran `scripts/run_wp3_scores.sh` at `c915a50` (no local edits) on a vast.ai RTX 4090: 58 min. 54 tests passed. Built the isolated manifest, then inference, evaluation and scores for all five scenarios → `results/wp3/vggt_{clean,overlap,isolated,blur,distractor}/` (1,124 groups). Scoring took under 3 min per scenario (468 blur groups in 2:49).
+- Copied back and checked: every manifest group has its error and score rows (per group and per view), all runs record the same clean commit, the committed manifests are unchanged.
+- Copied the fr1_desk predictions of all scenarios to `outputs/preds/vggt_s3_*` (131 groups, 2.4 GB, not committed) for developing scores on the laptop. Rescoring them needs the fr1_desk images, plus the three fr3 distractor scenes for the distractor groups.
+- `compare_eval.py` labels runs with the same folder name by their parent folder too (`wp2/vggt_clean` vs `wp3/vggt_clean`). The GPU guide has the reprint commands for session 3; `vast_setup.sh` names the right run script.
+
+**Decisions**
+- `results/wp3/` is the input to WP4: errors and scores from the same predictions. `results/wp2/` stays as the WP2 record.
+
+**Results**
+- **Reproducibility:** errors are byte-identical to session 2 for all 1,100 shared groups: another box and another commit, same GPU model. Inference is deterministic on identical hardware and software.
+- **Failures** (AUC@30 < 0.7) and hidden failures (also group AbsRel ≤ 6.5%, the session-2 proposal):
+
+  | Scenario | Groups | Failures | Hidden |
+  |---|---|---|---|
+  | clean | 192 | 5 | 4 |
+  | overlap | 240 | 6 | 3 |
+  | isolated | 24 | 9 | 3 |
+  | blur | 468 | 78 | 11 |
+  | distractor | 200 | 67 | 50 |
+
+- **Isolated set:** 24 groups. fr1_room 10, fr3_long_office_household 10, fr1_desk 2, fr1_desk2 2; fr1_xyz and fr2_desk have none. **All 9 failures are fr1_room** (9 of its 10 groups, strides 45–180, median RRE 7.4°). The fr3_long_office groups (strides 90–180) all succeed (median RRE 1.0°). So isolation alone does not break VGGT, and this failure class rests on one sequence.
+- **Score medians per level** (confidence = `dconf_mean`, epipolar = `epi_inlier`, support = `mv_support_min`, reference = `ref_rot_err`):
+
+  | Level | Fail | Confidence | Epipolar | Support | Reference |
+  |---|---|---|---|---|---|
+  | clean | 3% | 1.11 | 0.89 | 0.76 | 0.6° |
+  | overlap < 0.2 | 3% | 1.06 | 0.68 | 0.52 | 2.6° |
+  | isolated | 38% | 0.78 | 0.13 | 0.04 | 30° |
+  | blur, all views 50 px | 92% | 0.28 | 0.64 | 0.67 | 4.5° |
+  | distractor, unrelated | 49% | 0.19 | 0.54 | 0.00 | 2.0° |
+  | distractor, hard | 32% | 0.61 | 0.64 | 0.00 | 1.9° |
+
+  - Every score moves in the expected direction on the failing levels.
+  - The support score is 0 for every distractor group and near 0 for the isolated set: it detects a view nothing confirms, whether or not VGGT then fails.
+  - The 8-point reference has a lower floor than the 5-point one on clean VGGT predictions (median 0.6° vs. 1.1°). With ~20 matches per pair (isolated set) both references are noise (30° and 99°).
+  - The input-only sharpness baseline drops with blur as much as the model scores do.
+
+**Issues / open questions**
+- Medians per level show that the scores react, not that they separate failed from successful groups within a level. That is WP4.
+- The isolated failure class is one sequence. The report should present it as fr1_room at large strides, not as a general effect of isolation.
+
+**Next**
+- WP4 on the laptop from `results/wp3/`: AUROC / AUPRC per score for failures and for hidden failures, per scenario and pooled, against random and the input-only baselines; rank-average combination; per-view distractor detection; risk–coverage curves.
+- π³ adapter; GPU session 4.
+
 ## 2026-12-11 – Two-view reference switched to the course's 8-point pipeline
 
 **Done**

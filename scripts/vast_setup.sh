@@ -51,4 +51,4 @@ scripts/download_tum.sh $SEQUENCES
 
 echo "== disk"
 df -h . | tail -1
-echo "setup done. Next: the session's run script, e.g. bash scripts/run_wp2_sweep.sh (docs/gpu_session.md)"
+echo "setup done. Next: the session's run script from docs/gpu_session.md, e.g. bash scripts/run_wp3_scores.sh"

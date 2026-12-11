@@ -1,0 +1,64 @@
+{
+  "scenario": "isolated",
+  "args": {
+    "scenario": "isolated",
+    "data_root": "data/tum_rgbd",
+    "seed": 0,
+    "workers": null,
+    "out": "results/manifests/wp2_isolated.jsonl",
+    "sequences": [
+      "fr1_xyz",
+      "fr1_desk",
+      "fr1_desk2",
+      "fr1_room",
+      "fr2_desk",
+      "fr3_long_office_household"
+    ],
+    "size": 8,
+    "strides": [
+      20,
+      30,
+      45,
+      60,
+      90,
+      120,
+      180
+    ],
+    "step": 15,
+    "max_best": 0.1,
+    "per_seq": 10,
+    "max_shared": 2
+  },
+  "n_groups": 24,
+  "n_perturbed": 0,
+  "stats": {
+    "fr1_xyz": {
+      "candidates": 0,
+      "selected": 0
+    },
+    "fr1_desk": {
+      "candidates": 2,
+      "selected": 2
+    },
+    "fr1_desk2": {
+      "candidates": 3,
+      "selected": 2
+    },
+    "fr1_room": {
+      "candidates": 221,
+      "selected": 10
+    },
+    "fr2_desk": {
+      "candidates": 0,
+      "selected": 0
+    },
+    "fr3_long_office_household": {
+      "candidates": 23,
+      "selected": 10
+    }
+  },
+  "repo": {
+    "commit": "c915a5068dcd59037bcdd35f516b42135243515d",
+    "dirty": false
+  }
+}

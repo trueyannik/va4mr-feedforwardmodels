@@ -23,7 +23,10 @@ def main() -> None:
     ap.add_argument("--stat", default="median", choices=["mean", "median"])
     args = ap.parse_args()
 
-    tables = {Path(r).name: pd.read_csv(Path(r) / "summary.csv", header=[0, 1], index_col=0) for r in args.runs}
+    names = [Path(r).name for r in args.runs]
+    if len(set(names)) < len(names):  # e.g. results/wp2/vggt_clean vs. results/wp3/vggt_clean
+        names = [f"{Path(r).parent.name}/{Path(r).name}" for r in args.runs]
+    tables = {n: pd.read_csv(Path(r) / "summary.csv", header=[0, 1], index_col=0) for n, r in zip(names, args.runs)}
     first = next(iter(tables.values()))
     n = first.iloc[:, 0].astype(int).rename("n_groups")
     print(f"groups per sequence: {n.to_dict()}")

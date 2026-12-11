@@ -1,0 +1,17 @@
+{
+  "manifest": "results/manifests/wp2_blur.jsonl",
+  "pred_dir": "outputs/preds/vggt_s3_blur",
+  "model": null,
+  "oracle_noise": null,
+  "undistort": false,
+  "thr_px": 3.0,
+  "min_matches": 15,
+  "n_groups": 468,
+  "n_missing": 0,
+  "workers": 192,
+  "total_s": 171.5379464319849,
+  "repo": {
+    "commit": "c915a5068dcd59037bcdd35f516b42135243515d",
+    "dirty": false
+  }
+}
