@@ -1,6 +1,8 @@
 """Errors per scenario level (e.g. overlap bin, blur length, distractor kind and position).
 
-The grouping columns are chosen from the run's scenario unless ``--by`` is given.
+The grouping columns are chosen from the run's scenario unless ``--by`` is given. If
+the run folder also has ``scores_groups.csv`` (``compute_scores.py``), a second table
+shows the reliability scores per level.
 
 Examples:
     python scripts/scenario_table.py results/wp2/vggt_overlap
@@ -18,10 +20,13 @@ import pandas as pd
 DEFAULT_BY = {
     "clean": ["sequence"],
     "overlap": ["info_overlap_bin"],
+    "isolated": ["sequence"],
     "blur": ["info_blur_mode", "info_blur_px"],
     "distractor": ["info_distractor_kind", "info_distractor_pos"],
 }
 METRICS = ["auc30", "rre_mean", "rte_mean", "abs_rel_group", "scale_spread", "pt_err_rel", "focal_err"]
+SCORES = ["dconf_mean", "pconf_mean", "dp_agree", "mv_agree", "mv_support_min", "epi_inlier", "epi_sampson",
+          "ref_rot_err", "ref5_rot_err", "in_matches_min", "in_sharpness_min"]
 
 
 def main() -> None:
@@ -50,6 +55,15 @@ def main() -> None:
         print(f"\n{run}: {args.stat} per {', '.join(by)} ({len(groups)} groups)")
         with pd.option_context("display.width", 200, "display.max_rows", 500):
             print(table.round(3).to_string())
+        scores_path = Path(run) / "scores_groups.csv"
+        if scores_path.exists():
+            scores = pd.read_csv(scores_path)
+            keep = ["group_id", *[c for c in SCORES if c in scores]]
+            merged = groups[["group_id", *by]].merge(scores[keep], on="group_id")
+            st = merged.groupby(by, dropna=False)[keep[1:]].agg(args.stat)
+            print(f"  scores ({args.stat}; see va4mr.scores.GROUP_DIRECTIONS for which way is better):")
+            with pd.option_context("display.width", 200, "display.max_rows", 500):
+                print(st.round(3).to_string())
 
 
 if __name__ == "__main__":

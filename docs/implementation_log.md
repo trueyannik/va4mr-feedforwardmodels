@@ -24,6 +24,79 @@ Entry template (copy above the latest entry):
 -
 -->
 
+## 2026-12-11 – Two-view reference switched to the course's 8-point pipeline
+
+**Done**
+- Checked the project against the course page and the 2026 slides of L08–L10. Most components already map to lectures. The two-view reference used OpenCV's 5-point RANSAC, but the course teaches the 8-point algorithm in detail (L08, Exercise 06).
+- `va4mr.scores.image_scores` now implements the course pipeline itself:
+  - Hartley normalisation and the normalised 8-point algorithm with rank-2 enforcement (batched, so RANSAC evaluates 256 samples per step);
+  - RANSAC with the L09 iteration count `k = log(1-p) / log(1-w^8)` (p = 0.99, at most 5,000 samples), inliers by the L08 epipolar-line distance (< 1 px);
+  - `E = K_j^T F K_i`, the four (R, t) candidates from the SVD of E, linear triangulation and the cheirality check;
+  - a nonlinear refinement of (R, t) on the inliers (robust least squares on the Sampson distance; L08 lists refinement after the normalised 8-point).
+- `ref_rot_err`, `ref_trans_err`, `ref_rot_err_view_max` now come from this pipeline. The 5-point estimate stays as `ref5_rot_err`, `ref5_trans_err` (group and per view).
+- Course mapping in the plan updated: L04 (blur kernel, Laplacian) and L07 (triangulation) added, lectures matched to exercises, L10 confirmed (ATE after a similarity alignment, Arun's 3D–3D alignment).
+- Tests: 50 pass (4 new): F from exact matches (rank 2, matches the true F), RANSAC rejects 30% random outliers, both pipelines recover a known pose, and the 8-point pose stays within 0.5° under 0.3 px noise and 30% outliers.
+
+**Decisions**
+- **The course pipeline is the main reference, the 5-point one a comparison.** Both come from the same matches; WP4 shows which separates failures better, and the report uses that one.
+- **Nonlinear refinement added.** Without it the 8-point pose is clearly worse than the 5-point one on real images (below).
+- **Inliers in RANSAC by epipolar-line distance** (on the slides), the epipolar check itself stays on the Sampson distance (not on the slides; first-order reprojection error). The report says this in one sentence.
+
+**Issues / open questions**
+- Planar scenes are degenerate for the 8-point algorithm. The rendered-plane unit test therefore checks the 5-point columns. In TUM, near-planar pairs (a wall, the desk top) can give a wrong 8-point pose and so a high `ref_rot_err` for a correct prediction. This shows up as the heavier tail below.
+- Scoring now takes about 2.5 s per group on one core (was 1.2 s), mostly the RANSAC and refinement for 28 pairs. On the GPU box this is still a few minutes for all scenarios.
+
+**Results** (fr1_xyz, ground-truth poses via the oracle)
+- Per pair (164 pairs): median rotation / translation-direction error and 90th-percentile rotation error.
+
+  | Reference | Rotation median | Translation median | Rotation p90 |
+  |---|---|---|---|
+  | 8-point + RANSAC | 1.8° | 15° | 6.1° |
+  | 8-point + RANSAC + refinement (used) | 1.2° | 6.7° | 7.3° |
+  | 5-point RANSAC (OpenCV) | 1.4° | 7.3° | 3.5° |
+
+  The calibrated 8-point variant (E directly from K-normalised points, also on the L08 slides) behaved like the uncalibrated one (1.8° / 15°).
+- Per group (median over pairs; 18 clean groups): `ref_rot_err` 1.3° with ground-truth poses, 2.0° with 1° rotation noise, 3.4° with 2°; `ref5_rot_err` 1.7°, 2.1°, 3.1°.
+
+**Next**
+- Unchanged: commit, GPU session 3, WP4.
+
+## 2026-12-11 – WP3 scores and the isolated-overlap set, ready for GPU session 3
+
+**Done**
+- New branch `feature/wp3-scores` (from `feature/wp2-scenarios` after the session-2 commit).
+- `va4mr.scores`: all must-have scores, the classical two-view reference and the input-only baselines, per view and per group (definitions and columns in the [plan](project_plan.md#wp3-reliability-scores)):
+  - `model_scores.py`: confidence statistics, depth vs. point map, multi-view depth consistency (reuses the covisibility code);
+  - `image_scores.py`: SIFT matching at model resolution, Sampson-distance epipolar check under the predicted pose and intrinsics, 5-point RANSAC reference pose, sharpness and match counts;
+  - `GROUP_DIRECTIONS` / `VIEW_DIRECTIONS`: whether higher or lower is more reliable, for WP4.
+- `scripts/compute_scores.py`: scores for a manifest from cached predictions or the oracle, one process per core → `scores_groups.csv`, `scores_views.csv`, `scores.json`.
+- `scenario_table.py` also prints score medians per scenario level when a run folder has scores.
+- Isolated-overlap set: `make_scenarios.py isolated` (strides 20–180, keeps groups with `overlap_best_min` < 0.1, records `n_isolated`). The candidate search is now shared with the overlap bins; the refactored code reproduces the committed fr1_xyz overlap groups exactly.
+- `scripts/run_wp3_scores.sh` for GPU session 3: inference on all manifests (clean, overlap, isolated, blur, distractor), then errors and scores from the same predictions into `results/wp3/vggt_<scenario>/`. The GPU guide, README and plan are updated; π³ moves to session 4.
+- Tests: 46 pass (9 new). The key one renders a textured plane from four cameras, so SIFT finds real matches: with the true poses over 90% of matches are epipolar inliers, with 3° rotation noise under 30%. Others: Sampson distance on synthetic 3D points, 5-point pose recovery, depth/point and multi-view scores flag a corrupted view, an unrelated view gets no matches, and every score column has a direction.
+
+**Decisions**
+- **Errors and scores from the same predictions:** session 3 re-runs inference for every scenario instead of reusing session 2's errors, because predictions differ slightly between boxes (≤ 0.03° RRE).
+- **Epipolar threshold 3 px** at model resolution (518 px wide). With ground-truth poses on fr1_xyz the median Sampson distance is 0.9 px; 84% of matches are below 3 px, the rest are wrong matches. The ratio saturates beyond ~2° of error, so `epi_inlier_1px`, `epi_inlier_10px` and the threshold-free `epi_sampson` are kept for the threshold ablation.
+- **Scores keep their natural units** (a confidence, a fraction, an angle) instead of being negated; WP4 orients them with the direction tables.
+- The two-view reference runs on the same matches as the epipolar check, so it costs only the RANSAC.
+
+**Issues / open questions**
+- **The scores are only checked with the oracle.** How well they separate VGGT's real failures is the open question for session 3 and WP4.
+- Epipolar blind spot: errors that move points along their epipolar lines (e.g. rotation about the vertical axis with a sideways baseline) are invisible to it. The multi-view score covers them.
+- The two-view reference has a noise floor (~1° rotation, ~7° translation direction on fr1_xyz with ground-truth poses), and it degrades with blur even when the predicted pose is right (fewer matches). It partly measures image quality.
+- Multi-view agreement with the oracle is only ~0.7, because the oracle fills Kinect holes with the median depth. Real predictions are dense, so this says nothing about VGGT.
+- fr1_xyz has no isolated groups. If the other sequences have few, the hard-distractor groups are the fallback: they contain an unseen frame of the same room with a known pose, so they can be re-evaluated with that view counted.
+- Parallel scoring on this laptop gets about 3 s per group per process (memory bandwidth, 8 physical cores). On the box, 1,100 groups should still take only minutes.
+
+**Results** (laptop, fr1_xyz, oracle)
+- Group-level epipolar inlier ratio: ground-truth poses 0.84 at 3 px; 2° rotation noise 0.21.
+- Blur manifest with the oracle (poses independent of blur): sharpness drops from 2.0 to 0.5 and the weakest view's match count from 200 to 13 at 50 px on all views, while the epipolar ratio stays at 0.36–0.48. Blur alone therefore doesn't make the epipolar check fire; only wrong poses do.
+
+**Next**
+- Commit and push `feature/wp3-scores`; GPU session 3 (`bash scripts/run_wp3_scores.sh`).
+- WP4 on the laptop with the session-3 CSVs: AUROC, AUPRC, Spearman and risk–coverage per score and scenario, rank-average combination, per-view distractor detection.
+
 ## 2026-12-11 – GPU session 2: WP2 sweep
 
 **Done**
