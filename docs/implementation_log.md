@@ -24,6 +24,64 @@ Entry template (copy above the latest entry):
 -
 -->
 
+## 2026-12-12 – GPU session 4: π³ on all scenarios
+
+**Done**
+- `bash scripts/run_pi3_sweep.sh` on an RTX 4090 at `fb1a1ff` (π³ `a65e87e`, torch 2.14.1).
+  - All 68 tests passed, including the real π³ tests: preprocessing, fr1_xyz bounds, pinhole misfit, permutation equivariance and the distractor group.
+  - Inference for all 1,124 groups took 40 min (VGGT: 31 min). The median forward pass of a 9-view group was 0.36 s (VGGT 0.42 s).
+- `results/pi3/pi3_<scenario>/` copied back and checked: every group is present, with the same group IDs as VGGT, and no error value is missing. The box is destroyed; π³'s predictions were not kept. Rerunning inference on the same GPU type reproduces them.
+- **Stage 6 (WP4) stopped on the box:** scikit-learn 1.10 changed `LogisticRegressionCV` (`C_` is now a number, `Cs` is deprecated).
+  - `fit_lr` now works with both versions: identical output under 1.9.1 and 1.10.0, with no warnings.
+  - Stage 6 then ran on the laptop from the CSVs (`results/pi3/stage6_laptop.log`).
+- **Fold fix:** π³'s dev pool has only 5 failures, in 3 base groups.
+  - With `GroupKFold`, 2 of its 5 folds had no failure. AUROC was then undefined, and scikit-learn silently fell back to the strongest regularisation.
+  - The folds are now `StratifiedGroupKFold`, at most one per base group with a failure (max. 5).
+  - VGGT's WP4 was rerun: only `lr_dev` changed (held-out 0.84 → 0.88, hidden 0.90 → 0.93). The WP4 entry is updated.
+- `plot_detection.py`: the AUROC axis extends below 0.3 when needed, and π³'s selected scores have readable names. VGGT's figures are unchanged.
+
+**Results**
+- **π³ does not care where the distractor is:**
+
+  | Distractor | VGGT first | VGGT middle | π³ first | π³ middle |
+  |---|---|---|---|---|
+  | Unrelated scene (52 groups) | 94% | 4% | 2% | 2% |
+  | Hard: same room (22 groups) | 55% | 9% | 9% | 9% |
+
+  - **Paired by base group:** no π³ group fails in one position only. VGGT has 47 (unrelated) and 10 (hard) groups that fail only when the distractor is first.
+  - **Median AUC@30 with an unrelated distractor first:** π³ 0.92, VGGT 0.35.
+- **π³ is not confidently wrong about the distractor:**
+  - In both positions, the distractor is π³'s least confident view (median percentile 0).
+  - It is π³'s most confident view in 0% (unrelated) and 9% (hard) of groups, the same first or middle. VGGT's point head does this in 98% / 77% of groups when the distractor is first.
+  - **Per view:** π³'s confidence picks out the distractor in 86% of groups in either position (AUROC 0.94). VGGT's flips: 11% when first, 100% in the middle.
+- **Other scenarios:**
+  - **Clean groups:** the same accuracy (2.6% failures, median AUC@30 0.93 for both).
+  - **Strong blur** (all views, 50 px): π³ fails 42% of groups, VGGT 92%.
+  - **Isolated views:** π³ 21%, VGGT 38%.
+- **Fewer failures, more of them hidden:**
+  - π³ fails 66 of 753 held-out groups (VGGT: 126), 47 of them in the blur set.
+  - 46 of the 66 are hidden (VGGT: 52 of 126).
+- **For π³, the image-only baseline beats the model scores:**
+  - **Own dev selection:** `combo_dev` 0.85 [0.81, 0.90] vs. image only (`in_matches_mean`) 0.91 [0.88, 0.93], a difference of −0.05 [−0.08, −0.02]. For hidden failures: 0.82 vs. 0.87.
+  - **VGGT's selected scores:** `combo_dev` 0.79. Two-view reference 0.86, epipolar 0.85, confidence 0.63, image only 0.83.
+  - **Confidence** says little about π³'s failures: `dconf_median` 0.63 pooled, and 0.16 on the 8 distractor failures.
+  - **Depth vs. point map:** `dp_agree` is 1.0 for every π³ group (its world points are built from its local points), so this family carries no information. `dp_err_median`, the pinhole misfit, runs the wrong way (0.29).
+  - **`lr_dev`:** 0.92 [0.90, 0.95], +0.02 [−0.01, 0.04] vs. image only. It is fit on 5 dev failures with C = 0.0008, i.e. close to a plain average of the standardised scores.
+
+**Decisions**
+- **Stage 6 ran on the laptop rather than being rerun on the box:** it needs only the CSVs.
+
+**Issues / open questions**
+- **The dev selection for π³ rests on 5 failures** (dev intervals about ±0.2). The held-out numbers with VGGT's selection are the second view, and they agree that the image-only baseline is hard to beat.
+- **Whether the model scores help depends on the model.** For VGGT, they add most on distractors, i.e. the reference-frame failure. π³ doesn't make that failure, and its remaining failures (blur, fr1_room) show in the images.
+- **The test values aren't in the log:** pytest captures the printed rotation differences and misfit, so the log shows only that the bounds held. `pytest -s` shows them.
+
+**Next**
+- Report figures:
+  - failure rate by distractor position for VGGT vs. π³;
+  - the failure gallery (VGGT predictions for fr1_desk are on the laptop).
+- Report skeleton.
+
 ## 2026-12-12 – π³ setup checked before GPU session 4
 
 **Done** (π³ cloned at `a65e87e`, CPU torch 2.15 in a throwaway environment; the laptop has no room for the weights)
@@ -131,11 +189,13 @@ Entry template (copy above the latest entry):
   | `epi_inlier_1px` | 0.92 [0.88, 0.94] | +0.05 [0.01, 0.09] | 0.91 | +0.11 [0.04, 0.17] |
   | `dp_err_median` | 0.91 [0.88, 0.93] | +0.04 [0.01, 0.08] | 0.91 | +0.11 [0.05, 0.17] |
   | `pconf_median` | 0.90 [0.86, 0.93] | +0.03 [−0.01, 0.07] | 0.90 | +0.10 [0.05, 0.16] |
+  | `lr_dev` (calibration)¹ | 0.88 [0.84, 0.93] | +0.02 [−0.03, 0.07] | 0.93 | +0.13 [0.06, 0.20] |
   | `ref5_trans_err` | 0.87 | +0.00 | 0.82 | +0.02 |
   | `combo_rank` (pre-specified) | 0.86 | +0.00 | 0.87 | +0.07 |
   | `in_matches_min` (image only) | 0.86 [0.83, 0.90] | | 0.80 | |
-  | `lr_dev` (calibration) | 0.84 | −0.03 | 0.90 | +0.10 |
   | `mv_overlap_mean` | 0.83 | −0.04 | 0.87 | +0.07 |
+
+  ¹ Updated 12 Dec: the folds that choose its regularisation are now stratified by failure (see the GPU session 4 entry). Before: 0.84 / −0.03 / 0.90 / +0.10. No other number changed.
 
 - **Risk–coverage:** the failure rate among the 80% of groups judged most reliable:
 
@@ -156,7 +216,7 @@ Entry template (copy above the latest entry):
 - **Blur failures are predictable from the images alone:** no model score beats the match count there (`pconf_median` is worse: −0.07 [−0.13, −0.01]). The model scores add most where the images look fine: distractors and hidden failures.
 - **The isolated-view AUROC of 1.0 separates fr1_room from the other sequences**: all held-out isolated failures are fr1_room. It says nothing about detection within a sequence.
 - **Clean and overlap have 5 and 4 held-out failures:** intervals of ±0.1–0.2, no conclusions.
-- **The learned combination does not transfer** (0.84): 35 dev failures, a different scenario mix.
+- **The learned combination transfers worse than the rank average** (0.88 vs. 0.94) and is not better than the image-only baseline (+0.02 [−0.03, 0.07]): 35 dev failures, a different scenario mix.
 
 **Next**
 - Report figures: failure gallery (confidence and error maps, `.ply` point clouds) for one hidden distractor failure and one blur failure.

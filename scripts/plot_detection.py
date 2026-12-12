@@ -24,6 +24,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 SLOTS = ["#257de0", "#f47230", "#00b894", "#f2a600"]  # blue, orange, aqua, yellow (fixed order)
@@ -37,8 +38,10 @@ NAMES = {
     "pconf_median": "Point confidence (median)",
     "pconf_mean": "Point confidence (mean)",
     "dconf_mean": "Depth confidence (mean)",
+    "dconf_median": "Depth confidence (median)",
     "dp_err_median": "Depth vs. point map",
     "in_matches_min": "Image only: fewest matches",
+    "in_matches_mean": "Image only: mean matches",
     "in_sharpness_min": "Image only: sharpness",
 }
 POOLS = ["pooled", "clean", "overlap", "isolated", "blur", "distractor"]
@@ -117,9 +120,11 @@ def auroc_figure(groups: pd.DataFrame, series: list[str], out: Path) -> None:
     ax.grid(False, axis="y")
     ax.set_yticks(range(len(pools)), labels, fontsize=7.5)
     ax.set_ylim(len(pools) - 0.4, -0.6)
-    ax.set_xlim(0.3, 1.03)
-    ax.set_xticks([0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
-    ax.spines["bottom"].set_bounds(0.3, 1.0)
+    shown = g[g.score.isin(series) & g.pool.isin(pools)]
+    lo = min(0.3, np.floor(np.nanmin(shown[["auroc", "auroc_lo"]].to_numpy()) * 10) / 10)  # nothing cut off
+    ax.set_xlim(lo, 1.03)
+    ax.set_xticks(np.round(np.arange(lo, 1.0001, 0.1), 1))
+    ax.spines["bottom"].set_bounds(lo, 1.0)
     ax.set_xlabel("AUROC for failures (held-out sequences, 95% interval)", fontsize=8, color=INK)
     fig.legend(loc="outside upper center", ncol=2, fontsize=7, frameon=False, labelcolor=INK, handlelength=1.2)
     for ext in ("pdf", "png"):

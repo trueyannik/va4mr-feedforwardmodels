@@ -34,12 +34,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import warnings
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegressionCV
-from sklearn.model_selection import GroupKFold
+from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.preprocessing import StandardScaler
 
 from va4mr.detection import auroc, cluster_bootstrap, detection_row, orient, rank_average, risk_coverage, top1_accuracy
@@ -93,14 +94,31 @@ def load(runs: Path, model: str = "vggt") -> pd.DataFrame:
 
 
 def fit_lr(df: pd.DataFrame, scores: list[str]) -> np.ndarray:
-    """Failure probability from a logistic regression on dev (deduplicated pool); C by grouped CV on dev."""
+    """Failure probability from a logistic regression on dev (deduplicated pool).
+
+    The regularisation strength C comes from cross-validated AUROC on dev. The folds keep
+    each base group together and spread the failures over the folds: a fold without
+    failures has no AUROC, which would make the average undefined for every C.
+    """
     X = np.column_stack([orient(df[c].to_numpy(), GROUP_DIRECTIONS[c]) for c in scores])
     train = (df.split == "dev").to_numpy() & ~df.is_control.to_numpy()
+    y, clusters = df.fail[train].to_numpy(), df.cluster[train].to_numpy()
     scaler = StandardScaler().fit(X[train])
-    cv = list(GroupKFold(n_splits=5).split(X[train], df.fail[train], df.cluster[train]))
-    lr = LogisticRegressionCV(Cs=10, cv=cv, scoring="roc_auc", class_weight="balanced", max_iter=10000)
-    lr.fit(scaler.transform(X[train]), df.fail[train])
-    print(f"lr_dev: fit on {train.sum()} dev groups ({int(df.fail[train].sum())} failures), C = {lr.C_[0]:.3g}")
+    n_splits = max(2, min(5, len(set(clusters[y]))))  # at most one fold per base group with a failure
+    cv = list(StratifiedGroupKFold(n_splits=n_splits).split(X[train], y, clusters))
+    grid = np.logspace(-4, 4, 10)  # scikit-learn's grid for Cs=10
+    # l1_ratios=(0,): plain L2 penalty (explicit, as scikit-learn 1.9 asks; the default from 1.10)
+    kwargs = dict(cv=cv, scoring="roc_auc", class_weight="balanced", max_iter=10000, l1_ratios=(0.0,))
+    try:  # scikit-learn >= 1.10 takes the grid as alphas = 1 / C
+        lr = LogisticRegressionCV(alphas=1 / grid, **kwargs)
+    except TypeError:
+        lr = LogisticRegressionCV(Cs=grid, **kwargs)
+    with warnings.catch_warnings():  # notices about future defaults; both attribute layouts are handled below
+        warnings.simplefilter("ignore", FutureWarning)
+        lr.fit(scaler.transform(X[train]), y)
+        C = 1 / float(np.ravel(lr.alpha_)[0]) if hasattr(lr, "alpha_") else float(np.ravel(lr.C_)[0])
+    fold_fail = [int(y[te].sum()) for _, te in cv]
+    print(f"lr_dev: fit on {train.sum()} dev groups ({int(y.sum())} failures, per fold {fold_fail}), C = {C:.3g}")
     return lr.predict_proba(scaler.transform(X))[:, 1]
 
 

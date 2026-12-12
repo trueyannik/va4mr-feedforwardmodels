@@ -1,0 +1,14 @@
+{
+  "manifest": "results/manifests/wp2_isolated.jsonl",
+  "pred_dir": "outputs/preds/pi3_isolated",
+  "model": null,
+  "undistort": false,
+  "min_baseline": 0.05,
+  "n_groups": 24,
+  "n_missing": 0,
+  "total_s": 22.947953321039677,
+  "repo": {
+    "commit": "fb1a1ff15857a98e78b5070cf7d9da8c534e8536",
+    "dirty": false
+  }
+}

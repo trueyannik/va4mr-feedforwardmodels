@@ -1,0 +1,19 @@
+{
+  "model": "pi3",
+  "checkpoint": "yyfz233/Pi3",
+  "manifest": "results/manifests/wp2_isolated.jsonl",
+  "undistort": false,
+  "n_groups_manifest": 24,
+  "n_groups_run": 24,
+  "model_load_s": 15.161139088973869,
+  "total_s": 49.883707438013516,
+  "forward_s_median": 0.30829727550735697,
+  "host": "699f3dea4a6a",
+  "repo": {
+    "commit": "fb1a1ff15857a98e78b5070cf7d9da8c534e8536",
+    "dirty": false
+  },
+  "pi3_commit": "a65e87ee9fb84ee4fd7a15ff8d8a26d16119da99",
+  "torch": "2.14.1+cu132",
+  "gpu": "NVIDIA GeForce RTX 4090"
+}
