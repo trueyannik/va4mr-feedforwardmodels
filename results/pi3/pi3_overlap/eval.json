@@ -1,0 +1,14 @@
+{
+  "manifest": "results/manifests/wp2_overlap.jsonl",
+  "pred_dir": "outputs/preds/pi3_overlap",
+  "model": null,
+  "undistort": false,
+  "min_baseline": 0.05,
+  "n_groups": 240,
+  "n_missing": 0,
+  "total_s": 220.02502731396817,
+  "repo": {
+    "commit": "fb1a1ff15857a98e78b5070cf7d9da8c534e8536",
+    "dirty": false
+  }
+}

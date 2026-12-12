@@ -1,0 +1,5 @@
+model,kind,n_bases,fail_first,fail_middle,both,first_only,middle_only
+vggt,hard,22,0.5455,0.0909,2,10,0
+vggt,unrelated,52,0.9423,0.0385,2,47,0
+pi3,hard,22,0.0909,0.0909,2,0,0
+pi3,unrelated,52,0.0192,0.0192,1,0,0

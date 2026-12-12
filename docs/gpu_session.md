@@ -7,7 +7,7 @@ How to run model inference on a rented GPU. Every session follows the same steps
 | 1 | `scripts/run_wp1_baseline.sh` | WP1 baseline: VGGT on clean TUM groups, both intrinsics modes | ~1 h | ≥ 60 GB | Done (8 Dec) |
 | 2 | `scripts/run_wp2_sweep.sh` | WP2 sweep: VGGT on the overlap, blur and distractor scenarios, plus the WP1 groups again with the updated metrics | ~1.5 h | **≥ 80 GB** | Done (11 Dec, 50 min run) |
 | 3 | `scripts/run_wp3_scores.sh` | WP3: VGGT on all scenarios again (plus the new isolated-overlap set), errors and reliability scores from the same predictions | ~1.5 h | **≥ 80 GB** | Done (11 Dec, 58 min run) |
-| 4 | `scripts/run_pi3_sweep.sh` | π³ on the same groups: errors, scores, WP4 detection and the VGGT vs. π³ comparison (distractor position) | ~1.5 h | **≥ 80 GB** | Next |
+| 4 | `scripts/run_pi3_sweep.sh` | π³ on the same groups: errors, scores, WP4 detection and the VGGT vs. π³ comparison (distractor position) | ~1.5 h | **≥ 80 GB** | Done (12 Dec, 40 min inference; stage 6 finished on the laptop) |
 
 ## At a glance
 
@@ -152,7 +152,7 @@ python3 scripts/compare_eval.py results/wp2/vggt_clean results/wp3/vggt_clean
 ```
 
 Session 4:
-- **Tests:** the permutation test prints the relative-rotation differences after reversing the input order (should be well below 1°), the fr1_xyz test prints the pinhole misfit of the local points (should be a few per cent at most).
+- **Tests:** the permutation test (reversed input order → relative poses within 1°) and the fr1_xyz test (pinhole misfit of the local points < 5%) must pass. pytest captures their printed values; run `pytest -s tests/test_pi3.py` to see them.
 - **Clean π³ vs. clean VGGT:** similar accuracy on clean groups is expected (both are state of the art). A much worse π³ points to an adapter bug (intrinsics fit, pose direction).
 - **The question:** in the comparison table, does π³'s failure rate with a distractor depend on its position? VGGT: 94% (first) vs. 4% (middle) for unrelated distractors.
 
@@ -201,3 +201,4 @@ On the vast.ai console, click **Destroy**, not *Stop*. Then commit `results/` on
 | Most bases have no hard distractor | Delete `results/manifests/wp2_distractor.jsonl` and its `.meta.json`, relax the threshold (`make_scenarios.py distractor ... --max-overlap 0.1`), and note it in the implementation log. Then re-run the script; finished work is skipped |
 | `rsync -e ssh -p <PORT>` fails | Quote the ssh command: `-e "ssh -p <PORT>"` |
 | Connection dropped | Reconnect and `tmux attach`. If the job stopped, re-run the script; finished work is skipped |
+| `TypeError: 'float' object is not subscriptable` in `evaluate_detection.py` | scikit-learn ≥ 1.10 changed `LogisticRegressionCV`; fixed on 12 Dec. Stage 6 needs only the CSVs in `results/`, so it can also run on the laptop |

@@ -250,6 +250,13 @@ Higher score = more reliable. Each score is computed per view and per group.
 
 **Question for session 4:** does a model without a reference frame avoid the distractor failure? For VGGT, an unrelated distractor fails 94% of groups in first position and 4% in the middle. In 98% of the first-position groups, the point head is more confident about the distractor than about any real view. `scripts/compare_models.py` puts the two models side by side: failure rates per level, the paired first-vs-middle counts, and confidence on the distractor.
 
+**Answer (GPU session 4, 12 Dec): yes.**
+- **Position:** π³'s failure rate does not depend on where the distractor is. Unrelated distractors: 2% first and 2% in the middle (VGGT 94% / 4%). Hard distractors: 9% / 9% (VGGT 55% / 9%). No base group fails in one position only.
+- **Confidence:** π³ ranks the distractor as its least confident view in either position. VGGT's point head ranks it as the most confident view when it is first.
+- **Blur:** π³ also fails less under strong blur.
+- **Detection:** π³'s remaining failures are mostly blur and fr1_room, which the images alone predict. For π³, the image-only baseline (held-out AUROC 0.91) beats the model scores (combination 0.85).
+- Details are in the implementation log (12 Dec).
+
 ## Schedule
 
 Thursdays 10 and 17 Dec still have VAMR lectures (8:00–9:45, L13 visual-inertial fusion and L14 event-based vision) and exercises (12:15–13:45).
@@ -261,7 +268,7 @@ Thursdays 10 and 17 Dec still have VAMR lectures (8:00–9:45, L13 visual-inerti
 | Mon 14 – Tue 15 Dec | **GPU session 2** (`run_wp2_sweep.sh`): WP2 manifests and the full VGGT sweep | WP2 result tables in `results/wp2/` ✅ (session 2 ran on 11 Dec) |
 | Wed 16 – Thu 17 Dec | WP3 must-have scores (incl. epipolar check), input-only baselines; **GPU session 3** (`run_wp3_scores.sh`) | ✅ Done early (11 Dec): scores for all 1,124 groups |
 | Fri 18 Dec | WP4 first pass; π³ adapter; **report skeleton** (section headings, figure list, Method draft) | WP4 first pass ✅ done early (11 Dec) |
-| Sat 19 – Sun 20 Dec | **GPU session 4**: π³ sweep (+ stability passes); finish WP4 | π³ adapter and `run_pi3_sweep.sh` ready (11 Dec); session 4 can run any time |
+| Sat 19 – Sun 20 Dec | **GPU session 4**: π³ sweep (+ stability passes); finish WP4 | ✅ Done 12 Dec: π³ on all scenarios, WP4 for π³, VGGT vs. π³ comparison |
 | **Mon 21 Dec** | **Experiment freeze.** Only figures and analysis from here. Commit manifests and result tables | |
 | Tue 22 – Thu 24 Dec | Figures, 8-page report, supplementary, README "Reproducing the results", implementation log | **Team target: report + repo complete** |
 | Fri 25 – Sat 26 Dec | Proofreading, reproduce from a fresh clone, fixes only. No new experiments. E-mail the report + repo link to the exercise assistants | **Hard cutoff: submitted by Sat 26 Dec** |

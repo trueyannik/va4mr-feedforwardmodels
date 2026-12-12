@@ -1,0 +1,9 @@
+model,kind,position,n_groups,depth_conf_pct,depth_most_conf,point_conf_pct,point_most_conf,least_support
+vggt,hard,first,22,0.0625,0.3636,1.0000,0.7727,1.0000
+vggt,hard,middle,22,0.0000,0.0455,0.0000,0.0000,1.0000
+vggt,unrelated,first,52,0.0000,0.2500,1.0000,0.9808,1.0000
+vggt,unrelated,middle,52,0.0000,0.0000,0.0000,0.0000,1.0000
+pi3,hard,first,22,0.0000,0.0909,0.0000,0.0909,1.0000
+pi3,hard,middle,22,0.0000,0.0909,0.0000,0.0909,1.0000
+pi3,unrelated,first,52,0.0000,0.0000,0.0000,0.0000,1.0000
+pi3,unrelated,middle,52,0.0000,0.0000,0.0000,0.0000,1.0000

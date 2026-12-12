@@ -1,0 +1,17 @@
+{
+  "manifest": "results/manifests/wp1_clean.jsonl",
+  "pred_dir": "outputs/preds/pi3_clean",
+  "model": null,
+  "oracle_noise": null,
+  "undistort": false,
+  "thr_px": 3.0,
+  "min_matches": 15,
+  "n_groups": 192,
+  "n_missing": 0,
+  "workers": 192,
+  "total_s": 97.76236640295247,
+  "repo": {
+    "commit": "fb1a1ff15857a98e78b5070cf7d9da8c534e8536",
+    "dirty": false
+  }
+}
