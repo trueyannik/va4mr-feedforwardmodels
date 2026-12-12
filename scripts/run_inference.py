@@ -28,8 +28,9 @@ from va4mr.provenance import git_state
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--manifest", required=True)
-    ap.add_argument("--model", default="vggt", choices=["vggt", "oracle"])
-    ap.add_argument("--checkpoint", default=None, help="model checkpoint (VGGT default: facebook/VGGT-1B)")
+    ap.add_argument("--model", default="vggt", choices=["vggt", "pi3", "oracle"])
+    ap.add_argument("--checkpoint", default=None,
+                    help="model checkpoint (defaults: facebook/VGGT-1B for vggt, yyfz233/Pi3 for pi3)")
     ap.add_argument("--data-root", default=str(DEFAULT_DATA_ROOT))
     ap.add_argument("--undistort", action="store_true",
                     help="undistort fr1/fr2 images (calibrated K) instead of raw images with the ROS default K")
@@ -71,13 +72,25 @@ def main() -> None:
         "host": platform.node(),
         "repo": git_state(),
     }
-    try:  # exact VGGT commit, if installed from git
-        from importlib.metadata import distribution
+    if args.model == "pi3":  # a clone on the Python path (scripts/vast_setup.sh): ask git for its commit
+        try:
+            import subprocess
 
-        direct_url = json.loads(distribution("vggt").read_text("direct_url.json") or "{}")
-        info["vggt_commit"] = direct_url.get("vcs_info", {}).get("commit_id")
-    except Exception:
-        pass
+            import pi3
+
+            root = Path(list(pi3.__path__)[0]).parent
+            commit = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True)
+            info["pi3_commit"] = commit.stdout.strip() or None
+        except Exception:
+            pass
+    if args.model == "vggt":  # installed from git: the commit is in the install metadata
+        try:
+            from importlib.metadata import distribution
+
+            direct_url = json.loads(distribution("vggt").read_text("direct_url.json") or "{}")
+            info["vggt_commit"] = direct_url.get("vcs_info", {}).get("commit_id")
+        except Exception:
+            pass
     try:
         import torch
 

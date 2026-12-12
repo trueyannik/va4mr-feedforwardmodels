@@ -1,7 +1,8 @@
 """WP4: how well the WP3 reliability scores detect VGGT failures.
 
 Reads ``groups.csv`` (errors) and ``scores_groups.csv`` (scores) of every scenario run
-in ``--runs`` (default ``results/wp3``) and writes to ``--out`` (default ``results/wp4``):
+``<--runs>/<--model>_<scenario>/`` (default ``results/wp3/vggt_*``) and writes to ``--out``
+(default ``results/wp4``):
 
 - ``detection_groups.csv``: per split, pool, label and score: AUROC (with a 95%
   cluster-bootstrap interval), AUPRC, AURC, E-AURC, Spearman rho with AUC@30.
@@ -66,10 +67,10 @@ def family(score: str) -> str:
     return "other"
 
 
-def load(runs: Path) -> pd.DataFrame:
+def load(runs: Path, model: str = "vggt") -> pd.DataFrame:
     frames = []
     for sc in SCENARIOS:
-        d = runs / f"vggt_{sc}"
+        d = runs / f"{model}_{sc}"
         if not (d / "scores_groups.csv").exists():
             print(f"skipping {sc}: no scores in {d}")
             continue
@@ -170,8 +171,8 @@ def group_tables(df: pd.DataFrame, n_boot: int, selected: dict[str, str]) -> tup
     return pd.DataFrame(rows), pd.concat(curves, ignore_index=True)
 
 
-def view_table(runs: Path) -> pd.DataFrame:
-    d = runs / "vggt_distractor"
+def view_table(runs: Path, model: str = "vggt") -> pd.DataFrame:
+    d = runs / f"{model}_distractor"
     v = pd.read_csv(d / "views.csv")[["group_id", "view", "sequence", "is_distractor"]]
     s = pd.read_csv(d / "scores_views.csv")
     g = pd.read_csv(d / "groups.csv")[["group_id", "sequence", "info_distractor_kind", "info_distractor_pos"]]
@@ -201,23 +202,30 @@ def view_table(runs: Path) -> pd.DataFrame:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--runs", default="results/wp3", help="folder with vggt_<scenario>/ runs")
+    ap.add_argument("--runs", default="results/wp3", help="folder with <model>_<scenario>/ runs")
+    ap.add_argument("--model", default="vggt", help="model prefix of the run folders (vggt, pi3)")
     ap.add_argument("--out", default="results/wp4")
+    ap.add_argument("--selection-from", default=None,
+                    help="detection.json of another run: reuse its dev selection instead of selecting anew")
     ap.add_argument("--n-boot", type=int, default=1000, help="cluster-bootstrap resamples for the AUROC interval")
     args = ap.parse_args()
     runs, out = Path(args.runs), Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
-    df = load(runs)
-    selected = dev_selection(df, [c for c in GROUP_DIRECTIONS if c in df.columns])
+    df = load(runs, args.model)
+    if args.selection_from:
+        selected = json.loads(Path(args.selection_from).read_text())["dev_selected"]
+        print(f"dev selection reused from {args.selection_from}: {selected}")
+    else:
+        selected = dev_selection(df, [c for c in GROUP_DIRECTIONS if c in df.columns])
     groups, curves = group_tables(df, args.n_boot, selected)
     groups["dev_selected"] = groups.score.isin(selected.values())
-    views = view_table(runs)
+    views = view_table(runs, args.model)
     groups.to_csv(out / "detection_groups.csv", index=False, float_format="%.4f")
     views.to_csv(out / "detection_views.csv", index=False, float_format="%.4f")
     curves.to_csv(out / "risk_coverage.csv", index=False, float_format="%.4f")
     meta = {
-        "runs": str(runs), "args": vars(args), "repo": git_state(),
+        "runs": str(runs), "model": args.model, "args": vars(args), "repo": git_state(),
         "definitions": {"fail": f"auc30 < {FAIL_AUC}", "hidden": f"fail and abs_rel_group <= {HIDDEN_ABSREL}",
                         "dev": DEV, "combo": COMBO, "view_combo": VIEW_COMBO, "nan": "least reliable"},
         "dev_selected": selected,

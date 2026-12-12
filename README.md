@@ -19,7 +19,7 @@ Comparing predicted geometry with ground truth shows which conditions cause larg
 | WP1 | Baseline evaluation | Run a pretrained VGGT model on short RGB-D image groups and evaluate pose and depth against ground truth. | Done |
 | WP2 | Controlled failure scenarios | Build multi-view challenges by varying overlap and adding motion blur or distractor images. | Done (sweep on 11 Dec; open: a small isolated-overlap set) |
 | WP3 | Reliability estimation | Implement reliability scores from the model's confidence output and cross-view geometric agreement. | Done: scores for all scenarios (GPU session 3); evaluation in WP4 |
-| WP4 | Failure detection evaluation | Measure how well the scores flag high-error predictions: AUROC, error–coverage curves and failure-case visualizations. | First pass done (VGGT, held-out AUROC 0.94); failure gallery and π³ pending |
+| WP4 | Failure detection evaluation | Measure how well the scores flag high-error predictions: AUROC, error–coverage curves and failure-case visualizations. | First pass done (VGGT, held-out AUROC 0.94); π³ adapter ready (GPU session 4 pending); failure gallery pending |
 
 Update the status column when a work package starts or finishes. The detailed roadmap, schedule and design decisions are in the [project plan](docs/project_plan.md).
 
@@ -55,7 +55,7 @@ data/tum_rgbd/
 
 `data/` is not tracked by git, so everyone downloads the data themselves.
 
-**Models:** pretrained code and weights for [VGGT](https://github.com/facebookresearch/vggt) and [π³](https://github.com/yyfz/Pi3).
+**Models:** pretrained code and weights for [VGGT](https://github.com/facebookresearch/vggt) and [π³](https://github.com/yyfz/Pi3). The π³ weights are licensed for research and academic use only (see the π³ section of `docs/project_plan.md`).
 
 ## Project structure
 
@@ -129,7 +129,13 @@ python scripts/plot_detection.py       # results/wp4/risk_coverage.pdf, auroc_sc
 
 Definitions (failure labels, dev/held-out split, the dev selection of one score per family) are in the docstring of `scripts/evaluate_detection.py`.
 
-**On a rented GPU:** [docs/gpu_session.md](docs/gpu_session.md) walks through a full session. In short: `scripts/vast_setup.sh` installs everything and downloads the data, then a run script produces the results in `results/`: `scripts/run_wp1_baseline.sh` (WP1 baseline), `scripts/run_wp2_sweep.sh` (WP2 scenarios) or `scripts/run_wp3_scores.sh` (WP3 scores).
+**Comparing models.** Every script takes the model as an argument (`run_inference.py --model pi3`, `evaluate_detection.py --model pi3`). `scripts/compare_models.py` puts runs of two models on the same groups side by side, including the effect of the distractor position:
+
+```bash
+python scripts/compare_models.py vggt=results/wp3/vggt pi3=results/pi3/pi3 --wp4 vggt=results/wp4 pi3=results/pi3/wp4
+```
+
+**On a rented GPU:** [docs/gpu_session.md](docs/gpu_session.md) walks through a full session. In short: `scripts/vast_setup.sh` installs everything and downloads the data, then a run script produces the results in `results/`: `scripts/run_wp1_baseline.sh` (WP1 baseline), `scripts/run_wp2_sweep.sh` (WP2 scenarios), `scripts/run_wp3_scores.sh` (WP3 scores) or `scripts/run_pi3_sweep.sh` (π³ on all scenarios, and the comparison with VGGT).
 
 ## Team workflow
 

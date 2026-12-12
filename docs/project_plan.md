@@ -221,7 +221,7 @@ Higher score = more reliable. Each score is computed per view and per group.
 | random | 0.50 | 0.50 | 16.7% |
 
 - **Beats the image-only baseline** by +0.08 [0.04, 0.11] (failures) and +0.14 [0.08, 0.19] (hidden failures). The gain comes from distractors (0.97 vs. 0.68) and hidden failures, not from blur (0.91 vs. 0.90), where the images alone already predict failure.
-- **Per view:** the unconfirmed view (`mv_support`) is the distractor in 99.6% of the 114 held-out groups (chance 11%). VGGT's own confidence ranks a distractor in the reference position as the *most* reliable view.
+- **Per view:** the unconfirmed view (`mv_support`) is the distractor in 99.6% of the 114 held-out groups (chance 11%). VGGT's point-map confidence ranks a distractor in the reference position as the *most* confident view (98% of unrelated-first groups; never in the middle); its depth confidence does not.
 - **Caveats:**
   - the isolated-view result is fr1_room against the other sequences;
   - clean and overlap have too few failures (5 and 4);
@@ -232,6 +232,23 @@ Higher score = more reliable. Each score is computed per view and per group.
 - `Pi3.from_pretrained("yyfz233/Pi3")`. Outputs: camera-to-world poses (convert to world-to-camera), confidence logits (apply sigmoid), and local/global points.
 - It gives no intrinsics: fit the focal length from the local points. Depth is the local point z.
 - π³ is permutation-equivariant (no reference frame), which contrasts with VGGT in the distractor-at-position-0 experiments.
+
+**Adapter** (11 Dec, branch `feature/pi3-adapter`, `va4mr.models.pi3_model`):
+- **Code:** [github.com/yyfz/Pi3](https://github.com/yyfz/Pi3), pinned to commit `a65e87e`. The setup script clones it, because its packaging lists only the top-level package.
+- **Licences** (checked 11 Dec):
+  - **Code:** BSD 3-Clause, commercial use allowed.
+  - **Weights `yyfz233/Pi3`:** the two official sources disagree. The [GitHub README](https://github.com/yyfz/Pi3) says CC BY-NC 4.0 (non-commercial: research and education). The [Hugging Face card](https://huggingface.co/yyfz233/Pi3) says BSD-2-Clause for academic use and asks commercial users to contact the authors.
+  - **Code from CroCo:** π³'s RoPE file (`pi3/models/layers/pos_embed.py`) comes from Naver's CroCo and has its own header: CC BY-NC-SA 4.0, non-commercial.
+  - **Pi3X:** CC BY-NC 4.0 on both pages. There is no commercially licensed π³ checkpoint.
+  - **For this project:** both readings allow academic use. The report names the model, cites the paper and states that the weights are licensed for research and education.
+- **Preprocessing:** π³'s own loader, replicated in memory: about 255,000 pixels, sides multiples of 14, LANCZOS, no crop. TUM 640×480 → 574×434. The model applies the ImageNet normalisation itself.
+- **Intrinsics:** fx and fy fitted per view from the local points, by confidence-weighted least squares with the principal point at the centre (π³'s own helper does the same).
+- **Depth and confidence:** depth = local z; confidence = sigmoid of the logits (one head, used for depth and points).
+- **Gauge:** the world frame is kept as predicted; all metrics and scores are gauge-invariant.
+- **Depth vs. point map:** π³ builds its world points from the local points and the poses. For π³ this score therefore measures only the pinhole misfit of the local points; for VGGT it compares two separate heads.
+- **Image scores at model resolution:** matching runs on the images as the model sees them, i.e. 574×434 (LANCZOS) for π³ and 518×392 (bicubic) for VGGT. The input-only baseline and the epipolar scores therefore differ slightly between the two models, and the 1 px thresholds are about 10% tighter in angle for π³. Each model is compared with its own baseline.
+
+**Question for session 4:** does a model without a reference frame avoid the distractor failure? For VGGT, an unrelated distractor fails 94% of groups in first position and 4% in the middle. In 98% of the first-position groups, the point head is more confident about the distractor than about any real view. `scripts/compare_models.py` puts the two models side by side: failure rates per level, the paired first-vs-middle counts, and confidence on the distractor.
 
 ## Schedule
 
@@ -244,7 +261,7 @@ Thursdays 10 and 17 Dec still have VAMR lectures (8:00–9:45, L13 visual-inerti
 | Mon 14 – Tue 15 Dec | **GPU session 2** (`run_wp2_sweep.sh`): WP2 manifests and the full VGGT sweep | WP2 result tables in `results/wp2/` ✅ (session 2 ran on 11 Dec) |
 | Wed 16 – Thu 17 Dec | WP3 must-have scores (incl. epipolar check), input-only baselines; **GPU session 3** (`run_wp3_scores.sh`) | ✅ Done early (11 Dec): scores for all 1,124 groups |
 | Fri 18 Dec | WP4 first pass; π³ adapter; **report skeleton** (section headings, figure list, Method draft) | WP4 first pass ✅ done early (11 Dec) |
-| Sat 19 – Sun 20 Dec | **GPU session 4**: π³ sweep (+ stability passes); finish WP4 | |
+| Sat 19 – Sun 20 Dec | **GPU session 4**: π³ sweep (+ stability passes); finish WP4 | π³ adapter and `run_pi3_sweep.sh` ready (11 Dec); session 4 can run any time |
 | **Mon 21 Dec** | **Experiment freeze.** Only figures and analysis from here. Commit manifests and result tables | |
 | Tue 22 – Thu 24 Dec | Figures, 8-page report, supplementary, README "Reproducing the results", implementation log | **Team target: report + repo complete** |
 | Fri 25 – Sat 26 Dec | Proofreading, reproduce from a fresh clone, fixes only. No new experiments. E-mail the report + repo link to the exercise assistants | **Hard cutoff: submitted by Sat 26 Dec** |

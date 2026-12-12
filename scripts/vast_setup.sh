@@ -4,9 +4,10 @@
 #   bash scripts/vast_setup.sh
 #   SEQUENCES="fr1_xyz fr1_desk" bash scripts/vast_setup.sh     # fewer sequences
 #
-# Installs system libraries, the package with the [model] extra (VGGT), and downloads
-# the TUM sequences: the six evaluation sequences and the three small fr3 scenes used
-# as unrelated distractors in WP2 (6.5 GB in total). See docs/gpu_session.md.
+# Installs system libraries, the package with the [model] extra (VGGT) and π³ (a clone
+# at a fixed commit, see below), and downloads the TUM sequences: the six evaluation
+# sequences and the three small fr3 scenes used as unrelated distractors in WP2
+# (6.5 GB in total). See docs/gpu_session.md.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -35,11 +36,20 @@ nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
 echo "== python packages"
 $PYTHON -m pip install -q --upgrade pip
 $PYTHON -m pip install -q -e ".[model,dev]"
+
+echo "== pi3 (cloned at a fixed commit, put on the Python path)"
+PI3_COMMIT=a65e87ee9fb84ee4fd7a15ff8d8a26d16119da99
+[ -d third_party/Pi3 ] || git clone -q https://github.com/yyfz/Pi3.git third_party/Pi3
+git -C third_party/Pi3 fetch -q origin && git -C third_party/Pi3 checkout -q "$PI3_COMMIT"
+SITE=$($PYTHON -c "import sysconfig; print(sysconfig.get_paths()['purelib'])")
+echo "$(pwd)/third_party/Pi3" > "$SITE/va4mr_pi3.pth"
+
 $PYTHON - <<'PY'
 import cv2
 import numpy
 import torch
 import vggt  # noqa: F401
+from pi3.models.pi3 import Pi3  # noqa: F401
 
 print(f"torch {torch.__version__} (CUDA {torch.version.cuda}), numpy {numpy.__version__}, opencv {cv2.__version__}")
 assert torch.cuda.is_available(), "CUDA is not available to PyTorch"
@@ -51,4 +61,4 @@ scripts/download_tum.sh $SEQUENCES
 
 echo "== disk"
 df -h . | tail -1
-echo "setup done. Next: the session's run script from docs/gpu_session.md, e.g. bash scripts/run_wp3_scores.sh"
+echo "setup done. Next: the session's run script from docs/gpu_session.md, e.g. bash scripts/run_pi3_sweep.sh"
