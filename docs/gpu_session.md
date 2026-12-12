@@ -7,6 +7,7 @@ How to run model inference on a rented GPU. Every session follows the same steps
 | 1 | `scripts/run_wp1_baseline.sh` | WP1 baseline: VGGT on clean TUM groups, both intrinsics modes | ~1 h | ≥ 60 GB | Done (8 Dec) |
 | 2 | `scripts/run_wp2_sweep.sh` | WP2 sweep: VGGT on the overlap, blur and distractor scenarios, plus the WP1 groups again with the updated metrics | ~1.5 h | **≥ 80 GB** | Done (11 Dec, 50 min run) |
 | 3 | `scripts/run_wp3_scores.sh` | WP3: VGGT on all scenarios again (plus the new isolated-overlap set), errors and reliability scores from the same predictions | ~1.5 h | **≥ 80 GB** | Done (11 Dec, 58 min run) |
+| 4 | `scripts/run_pi3_sweep.sh` | π³ on the same groups: errors, scores, WP4 detection and the VGGT vs. π³ comparison (distractor position) | ~1.5 h | **≥ 80 GB** | Next |
 
 ## At a glance
 
@@ -56,10 +57,10 @@ vast.ai sessions usually start inside `tmux`, so a dropped connection does not s
 tmux new -s gpu
 ```
 
-Then clone the branch to run (session 3: `feature/wp3-scores`, or `main` once it is merged):
+Then clone the branch to run (session 4: `feature/pi3-adapter`, or `main` once it is merged):
 
 ```bash
-cd /workspace && git clone -b feature/wp3-scores https://github.com/trueyannik/va4mr-feedforwardmodels.git && cd va4mr-feedforwardmodels
+cd /workspace && git clone -b feature/pi3-adapter https://github.com/trueyannik/va4mr-feedforwardmodels.git && cd va4mr-feedforwardmodels
 ```
 
 ## 3. Set up (~15 min)
@@ -77,6 +78,23 @@ The script:
 ## 4. Run
 
 All run scripts stop at the first failure, log everything to `session.log` in their results folder, and are safe to re-run: finished manifests and predictions are skipped.
+
+### Session 4: π³ sweep (~1 h)
+
+```bash
+bash scripts/run_pi3_sweep.sh
+```
+
+The setup script now also clones the π³ code at a fixed commit into `third_party/Pi3` and puts it on the Python path (π³'s own packaging lists only its top-level package). The weights (`yyfz233/Pi3`, 3.8 GB, research and academic use only; see the plan's π³ section) download on first use. π³ prints "cannot find cuda-compiled version of RoPE2D, using a slow pytorch version instead" on import: expected, the plain-PyTorch version is used.
+
+| Stage | What happens | Fails if |
+|---|---|---|
+| 1. Tests | All unit tests plus the real VGGT and π³ tests: π³'s preprocessing identical to its own loader, an fr1_xyz group within loose bounds, the pinhole fit of its local points, **permutation equivariance** (reversed input order → same relative poses, < 1°), and a 9-view group with a distractor | A convention bug, or π³ is not order-independent |
+| 2. Data | Downloads anything missing | |
+| 3. Manifests | The committed manifests of sessions 1–3, unchanged | One is missing |
+| 4. Per scenario | π³ inference → errors → scores → `results/pi3/pi3_<scenario>/` | |
+| 5. Tables | Errors and score medians per scenario level | |
+| 6. WP4 and comparison | `results/pi3/wp4/` (π³ with its own dev selection), `results/pi3/wp4_vggt_selection/` (VGGT's selected scores), `results/pi3/compare/` (VGGT vs. π³) | |
 
 ### Session 3: WP3 scores (~1 h)
 
@@ -132,6 +150,11 @@ Session 3 against session 2 (errors per sequence, side by side):
 ```bash
 python3 scripts/compare_eval.py results/wp2/vggt_clean results/wp3/vggt_clean
 ```
+
+Session 4:
+- **Tests:** the permutation test prints the relative-rotation differences after reversing the input order (should be well below 1°), the fr1_xyz test prints the pinhole misfit of the local points (should be a few per cent at most).
+- **Clean π³ vs. clean VGGT:** similar accuracy on clean groups is expected (both are state of the art). A much worse π³ points to an adapter bug (intrinsics fit, pose direction).
+- **The question:** in the comparison table, does π³'s failure rate with a distractor depend on its position? VGGT: 94% (first) vs. 4% (middle) for unrelated distractors.
 
 Session 3:
 - **Errors match session 2:** `results/wp3/vggt_<scenario>/groups.csv` should reproduce `results/wp2/` up to GPU nondeterminism (session 2: ≤ 0.03° RRE between boxes).

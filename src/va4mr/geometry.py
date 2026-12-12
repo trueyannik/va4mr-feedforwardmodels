@@ -151,6 +151,32 @@ def unproject_depth(depth: np.ndarray, K: np.ndarray) -> np.ndarray:
     return np.stack([x, y, depth], axis=-1)
 
 
+def fit_intrinsics(local_points: np.ndarray, conf: np.ndarray | None = None) -> np.ndarray:
+    """Pinhole intrinsics (S, 3, 3) fitted to camera-frame point maps (S, H, W, 3).
+
+    Principal point at the image centre ((W - 1) / 2, (H - 1) / 2: pixel centres at
+    integer coordinates, as everywhere in this package). Per view, fx and fy are the
+    weighted least-squares solutions of ``u - cx = fx * X / Z`` and ``v - cy = fy * Y / Z``
+    (weights: ``conf``, points with Z <= 0 or non-finite values are ignored).
+    """
+    P = np.asarray(local_points, dtype=np.float64)
+    S, H, W = P.shape[:3]
+    w_all = np.ones((S, H, W)) if conf is None else np.asarray(conf, dtype=np.float64)
+    u, v = pixel_grid(H, W)
+    cx, cy = (W - 1) / 2.0, (H - 1) / 2.0
+    K = np.tile(np.eye(3), (S, 1, 1))
+    for s in range(S):
+        X, Y, Z = P[s, ..., 0], P[s, ..., 1], P[s, ..., 2]
+        ok = np.isfinite(P[s]).all(-1) & (Z > 1e-9) & np.isfinite(w_all[s]) & (w_all[s] > 0)
+        if ok.sum() < 10:
+            raise ValueError(f"view {s}: too few valid points to fit intrinsics")
+        x, y, w = X[ok] / Z[ok], Y[ok] / Z[ok], w_all[s][ok]
+        K[s, 0, 0] = np.sum(w * (u[ok] - cx) * x) / np.sum(w * x * x)
+        K[s, 1, 1] = np.sum(w * (v[ok] - cy) * y) / np.sum(w * y * y)
+        K[s, 0, 2], K[s, 1, 2] = cx, cy
+    return K
+
+
 def transform_points(T: np.ndarray, points: np.ndarray) -> np.ndarray:
     """Apply 4x4 transform(s) T (..., 4, 4) to points (..., N1, ..., 3).
 

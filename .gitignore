@@ -30,3 +30,6 @@ runs/
 .vscode/
 .idea/
 .DS_Store
+
+# Model code cloned by scripts/vast_setup.sh
+third_party/

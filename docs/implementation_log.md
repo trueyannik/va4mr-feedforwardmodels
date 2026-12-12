@@ -24,6 +24,66 @@ Entry template (copy above the latest entry):
 -
 -->
 
+## 2026-12-12 – π³ setup checked before GPU session 4
+
+**Done** (π³ cloned at `a65e87e`, CPU torch 2.15 in a throwaway environment; the laptop has no room for the weights)
+- **Upstream code:**
+  - the poses are camera-to-world with SO(3) rotations (SVD-orthogonalised);
+  - `conf` holds logits;
+  - the encoder is built without a download;
+  - RoPE2D falls back to plain PyTorch, so nothing needs compiling.
+- **Preprocessing:** identical to π³'s own loader (`test_preprocessing_matches_pi3` passes here now).
+- **Weights:** the safetensors header of `yyfz233/Pi3` (fetched alone) matches the model at this commit: 1,210 tensors, 959M parameters, fp32, 3.8 GB, with nothing missing, extra or mis-shaped. `config.json`: large decoder, rope100, the defaults.
+- **End to end with random weights** (5-view fr1_xyz group, distractor first):
+  - forward, conversion, evaluation, all 29 group scores, and save/load (LANCZOS kept) all work;
+  - reversing the view order changes the relative poses by < 0.0001°: the architecture is order-independent, and the permutation test's index math is right.
+- **Fixes:**
+  - `run.json` records only the commit of the model that ran (VGGT runs recorded π³'s as well);
+  - the setup hint names the session-4 script;
+  - the GPU guide mentions the expected RoPE2D warning.
+
+**Issues / open questions**
+- **Image scores at model resolution:** π³'s input-only baseline and epipolar scores are computed at 574×434, VGGT's at 518×392. The difference is small, and each model is compared with its own baseline. Noted in the plan.
+- **CroCo licence header:** π³'s RoPE file comes from CroCo and carries CC BY-NC-SA 4.0. Academic use is fine; added to the plan's licence note.
+- **Untested here:** accuracy with the real weights, and timing on the GPU. The box tests cover them (stage 1 of the sweep).
+
+## 2026-12-11 – π³ adapter, ready for GPU session 4
+
+**Done**
+- New branch `feature/pi3-adapter` (from `feature/wp4-detection`).
+- `va4mr.models.pi3_model.Pi3Model`. The details are in the plan's π³ section:
+  - π³'s own preprocessing, replicated in memory;
+  - intrinsics fitted from the local points (`va4mr.geometry.fit_intrinsics`);
+  - depth from the local z; sigmoid confidence; the world frame kept as predicted.
+- `ImageTransform` has a `resample` field (bicubic for VGGT, LANCZOS for π³). Old predictions still load (default bicubic). New `pi3_resize_transform`.
+- Install: the setup script clones π³ at commit `a65e87e` into `third_party/Pi3` and adds it to the Python path. `run.json` records the commit.
+- `run_inference.py --model pi3`. `evaluate_detection.py` gains `--model` (run-folder prefix) and `--selection-from` (reuse another run's dev selection).
+- `scripts/compare_models.py`: two models on the same groups:
+  - errors per scenario level;
+  - paired first-vs-middle distractor counts;
+  - how often the distractor is the most confident view (VGGT's depth and point heads separately);
+  - held-out detection AUROC.
+- `scripts/run_pi3_sweep.sh` for GPU session 4. The guide, plan and README are updated.
+- Tests: all 59 that run here pass; the 5 π³ tests that need torch or the GPU run on the box. Here: the resize rule (640×480 → 574×434) and the intrinsics fit (exact on synthetic points, within 1% with noise and 10% low-confidence garbage). On the box: π³'s loader matches ours, fr1_xyz within loose bounds, the pinhole misfit of the local points, permutation equivariance (reversed order → same relative poses within 1°), and a 9-view distractor group.
+
+**Decisions**
+- **π³ code from a clone, not pip.** Its `pyproject.toml` lists only the top-level package, so a regular install from git can miss `pi3.models`.
+- **No re-anchoring of π³'s world frame to the first view.** All metrics and scores are gauge-invariant (checked: pairwise relative poses, Sim(3)-aligned ATE and points, per-group depth scale), and keeping the frame avoids suggesting a reference view.
+- **WP4 for π³ is run twice:** with its own dev selection (the same procedure as VGGT) and with VGGT's selected scores (whether the selection transfers across models).
+
+**Results** (VGGT only, from `compare_models.py` on session-3 data, as the baseline for the question)
+- Unrelated distractor, paired by base group: VGGT fails in 47 of 52 groups with the distractor first but not in the middle, and in 0 the other way round. Hard distractors: 10 vs. 0.
+- The point head is more confident about the distractor than about every real view in 98% of unrelated-first groups and 77% of hard-first groups, and in none with the distractor in the middle. The depth head does not show this (25% / 36%).
+
+**Issues / open questions**
+- Nothing with π³ has run yet: no torch or GPU on the laptop. Everything that touches the model is covered by the box tests.
+- Upstream now also offers "Pi3X". We use the original π³ (the ICLR paper).
+- **Weight licence:** the GitHub README says CC BY-NC 4.0; the Hugging Face card says BSD-2-Clause for academic use, commercial use on request. Academic use is allowed under both, so the project is fine; there is no commercially licensed checkpoint (Pi3X is CC BY-NC 4.0 too). Details in the plan.
+- π³'s depth-vs-point score is not comparable to VGGT's (see the plan). Compare that score family within a model only.
+
+**Next**
+- Commit and push `feature/pi3-adapter`; GPU session 4 (`bash scripts/run_pi3_sweep.sh`).
+
 ## 2026-12-11 – WP4: failure-detection evaluation (first pass)
 
 **Done**
