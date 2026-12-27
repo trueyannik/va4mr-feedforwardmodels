@@ -65,7 +65,8 @@ data/tum_rgbd/
 ├── docs/         # documentation, incl. implementation log
 ├── notebooks/    # exploration notebooks
 ├── outputs/      # results, checkpoints, plots (not tracked by git)
-├── scripts/      # entry points (evaluate, visualize, ...)
+├── results/      # committed result tables
+├── scripts/      # entry points (evaluate, visualize, ...); report/ makes the figures and tables
 ├── src/va4mr/    # importable package code
 └── tests/        # tests (run with `pytest`)
 ```
@@ -133,6 +134,13 @@ Definitions (failure labels, dev/held-out split, the dev selection of one score 
 
 ```bash
 python scripts/compare_models.py vggt=results/wp3/vggt pi3=results/pi3/pi3 --wp4 vggt=results/wp4 pi3=results/pi3/wp4
+```
+
+**Additional experiments and report figures.** [docs/additional_experiments.md](docs/additional_experiments.md) lists the experiments on group size, natural blur, focal length spread, epipolar limits and number format, with the commands to repeat them. The figures and tables of the report are made by the scripts in `scripts/report/`:
+
+```bash
+python scripts/evaluate_focal_spread.py   # no GPU or images needed
+python scripts/report/tables.py           # outputs/report/*.tex
 ```
 
 **On a rented GPU:** [docs/gpu_session.md](docs/gpu_session.md) walks through a full session. In short: `scripts/vast_setup.sh` installs everything and downloads the data, then a run script produces the results in `results/`: `scripts/run_wp1_baseline.sh` (WP1 baseline), `scripts/run_wp2_sweep.sh` (WP2 scenarios), `scripts/run_wp3_scores.sh` (WP3 scores) or `scripts/run_pi3_sweep.sh` (π³ on all scenarios, and the comparison with VGGT).

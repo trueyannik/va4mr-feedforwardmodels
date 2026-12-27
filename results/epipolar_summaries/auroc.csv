@@ -1,0 +1,19 @@
+split,summary,groups,failures,auroc,minus_1px,minus_1px_lo,minus_1px_hi
+dev,share below 0.5 px,267,35,0.9477,-0.0034,-0.0105,0.0027
+dev,share below 1 px,267,35,0.9511,0.0000,0.0000,0.0000
+dev,share below 2 px,267,35,0.9498,-0.0014,-0.0087,0.0088
+dev,share below 3 px,267,35,0.9321,-0.0190,-0.0405,0.0078
+dev,share below 10 px,267,35,0.6863,-0.2648,-0.3340,-0.1870
+dev,median,267,35,0.9368,-0.0143,-0.0270,-0.0042
+dev,mean,267,35,0.6175,-0.3336,-0.4034,-0.2375
+dev,root mean square,267,35,0.4653,-0.4858,-0.5464,-0.3864
+dev,"mean, capped at 3 px",267,35,0.9473,-0.0038,-0.0099,0.0024
+held-out,share below 0.5 px,753,126,0.9183,0.0026,-0.0031,0.0093
+held-out,share below 1 px,753,126,0.9156,0.0000,0.0000,0.0000
+held-out,share below 2 px,753,126,0.9032,-0.0124,-0.0212,-0.0041
+held-out,share below 3 px,753,126,0.8755,-0.0402,-0.0594,-0.0238
+held-out,share below 10 px,753,126,0.6990,-0.2167,-0.2790,-0.1621
+held-out,median,753,126,0.9009,-0.0148,-0.0235,-0.0074
+held-out,mean,753,126,0.6864,-0.2293,-0.2966,-0.1699
+held-out,root mean square,753,126,0.6337,-0.2819,-0.3668,-0.2078
+held-out,"mean, capped at 3 px",753,126,0.9082,-0.0074,-0.0133,-0.0015

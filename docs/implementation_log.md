@@ -24,6 +24,29 @@ Entry template (copy above the latest entry):
 -
 -->
 
+## 2026-12-27 – Additional experiments and report scripts
+
+**Done**
+- Five experiments that complement the main run, each with a script, committed results and the commands to repeat it: [additional_experiments.md](additional_experiments.md).
+  - `run_group_size.py`: the 52 base groups with 4, 8, 16 and 32 images, both models (1,840 runs, float32 on an Apple M2 Pro).
+  - `check_natural_blur.py`: main results without the groups with the most natural motion blur.
+  - `evaluate_focal_spread.py`: a new score from the predicted focal lengths (`va4mr.scores.focal`).
+  - `compare_epipolar_summaries.py`: share below 1 px against other limits, median, mean and root mean square.
+  - `rerun_float32.py`: VGGT on all 131 fr1_desk groups in float32.
+- `results/cameras/<model>.npz`: predicted poses and intrinsics of all 1,020 different groups (RTX 4090, `8ee3b3a`), about 0.6 MB per model. The errors of this run equal the committed tables up to rounding. Camera-only scores can now be computed without a GPU.
+- `scripts/report/`: figures and tables of the report, from the committed results.
+- 7 new tests in `tests/test_additional_experiments.py`.
+
+**Decisions**
+- **One image is left out in the focal length spread.** A distractor that does not disturb the reconstruction should only change its own focal length.
+- **Figures align the predicted cameras by orientation, first camera and scale.** An alignment of the positions alone turns the viewing directions of a wrong path, although VGGT predicts them almost correctly. The metrics compare pairs and need no alignment.
+
+**Results**
+- More images do not prevent VGGT's failure with an unrelated image first: 47, 46, 44 and 44 of 52 groups fail.
+- Focal length spread, held-out: AUROC 0.92 for VGGT, the same as the epipolar check. Better with blur (0.93 against 0.87), worse with distractors (0.86 against 0.96). For π³ 0.80, below the image-only baseline (0.91).
+- The findings hold without the groups with the most natural blur.
+- float32 and bf16 give the same label in all 131 fr1_desk groups.
+
 ## 2026-12-12 – GPU session 4: π³ on all scenarios
 
 **Done**

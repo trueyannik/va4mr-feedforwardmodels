@@ -1,0 +1,12 @@
+{
+  "model": "pi3",
+  "checkpoint": "yyfz233/Pi3",
+  "manifests": "all of results/manifests, without the undisturbed controls of WP2 (they repeat clean groups)",
+  "n_groups": 1020,
+  "undistort": false,
+  "commit": "8ee3b3a",
+  "torch": "2.14.1+cu132",
+  "dtype": "torch.bfloat16",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "note": "pose and depth errors of this run equal the committed tables of the main run up to rounding"
+}
