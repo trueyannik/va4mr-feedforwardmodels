@@ -1,0 +1,269 @@
+split,level,rule,groups,hit,fail_before,fail_after,fixed,broken,auc30_before,auc30_after,abs_rel_before,abs_rel_after
+all,blur all 15 px,epipolar,52,,2,3,0,1,0.8960,0.8921,0.0448,0.0461
+all,blur all 15 px,focal,52,,3,4,0,1,0.9016,0.8992,0.0444,0.0456
+all,blur all 15 px,epipolar_focal,52,,2,3,0,1,0.8944,0.8921,0.0447,0.0463
+all,blur all 15 px,support,52,,3,2,1,0,0.9008,0.8944,0.0449,0.0457
+all,blur all 15 px,confidence,52,,3,2,1,0,0.8944,0.8929,0.0445,0.0429
+all,blur all 15 px,order,52,,2,3,0,1,0.9048,0.9040,0.0458,0.0465
+all,blur all 15 px,matches,52,,2,2,0,0,0.8960,0.8960,0.0452,0.0461
+all,blur all 15 px,sharpness,52,,2,2,0,0,0.9024,0.9071,0.0448,0.0455
+all,blur all 15 px,random,52,,3,3,0,0,0.9032,0.8921,0.0453,0.0466
+all,blur all 30 px,epipolar,52,,14,16,1,3,0.7770,0.7706,0.0685,0.0710
+all,blur all 30 px,focal,52,,12,10,2,0,0.7881,0.7913,0.0697,0.0679
+all,blur all 30 px,epipolar_focal,52,,13,17,0,4,0.7770,0.7722,0.0681,0.0705
+all,blur all 30 px,support,52,,12,14,1,3,0.7460,0.7429,0.0691,0.0678
+all,blur all 30 px,confidence,52,,12,16,1,5,0.7540,0.7437,0.0688,0.0690
+all,blur all 30 px,order,52,,13,14,3,4,0.7841,0.7738,0.0702,0.0700
+all,blur all 30 px,matches,52,,14,16,1,3,0.7468,0.7690,0.0700,0.0707
+all,blur all 30 px,sharpness,52,,11,13,1,3,0.7595,0.7579,0.0695,0.0695
+all,blur all 30 px,random,52,,13,16,1,4,0.7492,0.7516,0.0704,0.0701
+all,blur all 5 px,epipolar,52,,1,2,0,1,0.9135,0.9087,0.0429,0.0428
+all,blur all 5 px,focal,52,,0,0,0,0,0.9079,0.9111,0.0434,0.0433
+all,blur all 5 px,epipolar_focal,52,,1,2,0,1,0.9079,0.9111,0.0426,0.0432
+all,blur all 5 px,support,52,,1,1,0,0,0.9190,0.9238,0.0405,0.0420
+all,blur all 5 px,confidence,52,,1,1,0,0,0.9151,0.9103,0.0406,0.0406
+all,blur all 5 px,order,52,,1,2,0,1,0.9206,0.9238,0.0433,0.0426
+all,blur all 5 px,matches,52,,1,1,0,0,0.9206,0.9238,0.0416,0.0426
+all,blur all 5 px,sharpness,52,,0,0,0,0,0.9206,0.9214,0.0436,0.0430
+all,blur all 5 px,random,52,,3,3,0,0,0.9048,0.9095,0.0431,0.0429
+all,blur all 50 px,epipolar,52,,47,46,3,2,0.5611,0.5063,0.1018,0.1022
+all,blur all 50 px,focal,52,,43,40,5,2,0.5262,0.5063,0.1011,0.1022
+all,blur all 50 px,epipolar_focal,52,,44,39,5,0,0.5524,0.5357,0.0993,0.1022
+all,blur all 50 px,support,52,,47,43,5,1,0.5230,0.4984,0.1000,0.1027
+all,blur all 50 px,confidence,52,,47,47,0,0,0.5357,0.5317,0.0948,0.0996
+all,blur all 50 px,order,52,,44,46,0,2,0.5500,0.5579,0.0992,0.1021
+all,blur all 50 px,matches,52,,48,46,3,1,0.5151,0.5040,0.1022,0.1022
+all,blur all 50 px,sharpness,52,,47,46,2,1,0.5437,0.5246,0.1003,0.1046
+all,blur all 50 px,random,52,,48,48,0,0,0.5492,0.5651,0.1004,0.1009
+all,blur none,epipolar,52,0.0000,2,1,1,0,0.9254,0.9214,0.0437,0.0441
+all,blur none,focal,52,0.0000,1,1,0,0,0.9198,0.9175,0.0419,0.0432
+all,blur none,epipolar_focal,52,0.0000,2,1,1,0,0.9230,0.9214,0.0419,0.0419
+all,blur none,support,52,0.0000,2,3,0,1,0.9198,0.9151,0.0410,0.0414
+all,blur none,confidence,52,0.0000,2,3,0,1,0.9175,0.9198,0.0402,0.0413
+all,blur none,order,52,0.0000,2,1,1,0,0.9175,0.9119,0.0406,0.0419
+all,blur none,matches,52,0.0000,2,3,0,1,0.9246,0.9214,0.0410,0.0414
+all,blur none,sharpness,52,0.0000,1,2,0,1,0.9230,0.9246,0.0421,0.0424
+all,blur none,random,52,0.0000,2,3,0,1,0.9183,0.9151,0.0426,0.0434
+all,blur one 15 px,oracle,52,1.0000,2,2,0,0,0.9198,0.9143,0.0429,0.0434
+all,blur one 15 px,epipolar,52,0.6154,2,1,1,0,0.9167,0.9143,0.0417,0.0435
+all,blur one 15 px,focal,52,0.3077,2,2,0,0,0.9127,0.9111,0.0424,0.0428
+all,blur one 15 px,epipolar_focal,52,0.3462,2,2,0,0,0.9214,0.9143,0.0422,0.0431
+all,blur one 15 px,support,52,0.0962,2,2,0,0,0.9175,0.9127,0.0414,0.0427
+all,blur one 15 px,confidence,52,0.2500,2,2,0,0,0.9183,0.9135,0.0403,0.0403
+all,blur one 15 px,order,52,0.1923,2,1,1,0,0.9111,0.9103,0.0416,0.0417
+all,blur one 15 px,matches,52,0.7885,2,2,0,0,0.9246,0.9159,0.0417,0.0427
+all,blur one 15 px,sharpness,52,1.0000,2,2,0,0,0.9198,0.9143,0.0429,0.0434
+all,blur one 15 px,random,52,0.1731,2,2,0,0,0.9095,0.9087,0.0423,0.0426
+all,blur one 30 px,oracle,52,1.0000,2,2,0,0,0.9127,0.9143,0.0436,0.0434
+all,blur one 30 px,epipolar,52,0.8462,2,2,0,0,0.9127,0.9111,0.0421,0.0435
+all,blur one 30 px,focal,52,0.4615,2,3,0,1,0.8881,0.8889,0.0434,0.0433
+all,blur one 30 px,epipolar_focal,52,0.5000,2,4,0,2,0.9016,0.9079,0.0436,0.0434
+all,blur one 30 px,support,52,0.2115,2,5,0,3,0.8794,0.8841,0.0422,0.0440
+all,blur one 30 px,confidence,52,0.7308,2,2,0,0,0.9127,0.9159,0.0415,0.0419
+all,blur one 30 px,order,52,0.5192,1,1,0,0,0.9111,0.9111,0.0437,0.0436
+all,blur one 30 px,matches,52,0.9615,2,2,0,0,0.9127,0.9111,0.0436,0.0434
+all,blur one 30 px,sharpness,52,1.0000,2,2,0,0,0.9127,0.9143,0.0436,0.0434
+all,blur one 30 px,random,52,0.1154,5,4,1,0,0.8786,0.8802,0.0432,0.0456
+all,blur one 5 px,oracle,52,1.0000,2,2,0,0,0.9206,0.9143,0.0433,0.0434
+all,blur one 5 px,epipolar,52,0.1346,2,3,0,1,0.9246,0.9183,0.0434,0.0447
+all,blur one 5 px,focal,52,0.0769,1,2,0,1,0.9222,0.9167,0.0432,0.0436
+all,blur one 5 px,epipolar_focal,52,0.1154,2,3,0,1,0.9222,0.9206,0.0430,0.0434
+all,blur one 5 px,support,52,0.0769,2,4,0,2,0.9175,0.9111,0.0425,0.0431
+all,blur one 5 px,confidence,52,0.0962,2,3,0,1,0.9222,0.9214,0.0416,0.0424
+all,blur one 5 px,order,52,0.1538,2,2,0,0,0.9175,0.9119,0.0427,0.0427
+all,blur one 5 px,matches,52,0.3077,2,2,0,0,0.9230,0.9214,0.0417,0.0416
+all,blur one 5 px,sharpness,52,0.9615,2,2,0,0,0.9206,0.9143,0.0433,0.0434
+all,blur one 5 px,random,52,0.1346,2,2,0,0,0.9119,0.9079,0.0431,0.0435
+all,blur one 50 px,oracle,52,1.0000,2,2,0,0,0.9151,0.9143,0.0436,0.0434
+all,blur one 50 px,epipolar,52,0.9423,2,2,0,0,0.9063,0.9095,0.0429,0.0435
+all,blur one 50 px,focal,52,0.6731,3,3,0,0,0.8802,0.8786,0.0435,0.0427
+all,blur one 50 px,epipolar_focal,52,0.7308,3,3,0,0,0.9016,0.8984,0.0435,0.0434
+all,blur one 50 px,support,52,0.6154,4,5,0,1,0.8984,0.8897,0.0435,0.0435
+all,blur one 50 px,confidence,52,0.9038,2,2,0,0,0.9151,0.9143,0.0436,0.0434
+all,blur one 50 px,order,52,0.7885,1,1,0,0,0.9151,0.9103,0.0438,0.0436
+all,blur one 50 px,matches,52,1.0000,2,2,0,0,0.9151,0.9143,0.0436,0.0434
+all,blur one 50 px,sharpness,52,1.0000,2,2,0,0,0.9151,0.9143,0.0436,0.0434
+all,blur one 50 px,random,52,0.1731,6,7,0,1,0.8079,0.8040,0.0458,0.0463
+all,distractor hard first,oracle,22,1.0000,12,2,10,0,0.6714,0.9137,0.0446,0.0428
+all,distractor hard first,epipolar,22,1.0000,12,2,10,0,0.6714,0.9137,0.0446,0.0428
+all,distractor hard first,focal,22,0.3636,12,8,4,0,0.6740,0.8230,0.0443,0.0447
+all,distractor hard first,epipolar_focal,22,0.7273,12,5,8,1,0.6714,0.8827,0.0444,0.0439
+all,distractor hard first,support,22,1.0000,12,2,10,0,0.6714,0.9137,0.0446,0.0428
+all,distractor hard first,confidence,22,0.1364,12,12,1,1,0.6744,0.6984,0.0445,0.0451
+all,distractor hard first,order,22,0.3182,11,7,4,0,0.6915,0.8111,0.0452,0.0455
+all,distractor hard first,matches,22,0.9545,12,2,10,0,0.6714,0.9024,0.0446,0.0428
+all,distractor hard first,sharpness,22,0.2273,12,11,2,1,0.6744,0.6992,0.0446,0.0454
+all,distractor hard first,random,22,0.1364,11,12,0,1,0.6929,0.6825,0.0448,0.0456
+all,distractor hard middle,oracle,22,1.0000,2,2,0,0,0.9089,0.9137,0.0402,0.0428
+all,distractor hard middle,epipolar,22,1.0000,2,2,0,0,0.9089,0.9137,0.0402,0.0428
+all,distractor hard middle,focal,22,0.6818,2,2,0,0,0.9089,0.9137,0.0407,0.0408
+all,distractor hard middle,epipolar_focal,22,0.8182,2,2,0,0,0.9089,0.9137,0.0402,0.0405
+all,distractor hard middle,support,22,1.0000,2,2,0,0,0.9089,0.9137,0.0402,0.0428
+all,distractor hard middle,confidence,22,1.0000,2,2,0,0,0.9089,0.9137,0.0402,0.0428
+all,distractor hard middle,order,22,0.8182,2,2,0,0,0.9089,0.9137,0.0404,0.0433
+all,distractor hard middle,matches,22,0.9091,2,2,0,0,0.9149,0.9190,0.0402,0.0428
+all,distractor hard middle,sharpness,22,0.2273,1,2,0,1,0.9183,0.9218,0.0394,0.0408
+all,distractor hard middle,random,22,0.3182,2,3,0,1,0.9083,0.9121,0.0403,0.0436
+all,distractor none,epipolar,52,0.0000,2,1,1,0,0.9254,0.9214,0.0437,0.0441
+all,distractor none,focal,52,0.0000,1,1,0,0,0.9198,0.9175,0.0419,0.0432
+all,distractor none,epipolar_focal,52,0.0000,2,1,1,0,0.9230,0.9214,0.0419,0.0419
+all,distractor none,support,52,0.0000,2,3,0,1,0.9198,0.9151,0.0410,0.0414
+all,distractor none,confidence,52,0.0000,2,3,0,1,0.9175,0.9198,0.0402,0.0413
+all,distractor none,order,52,0.0000,2,1,1,0,0.9175,0.9119,0.0406,0.0419
+all,distractor none,matches,52,0.0000,2,3,0,1,0.9246,0.9214,0.0410,0.0414
+all,distractor none,sharpness,52,0.0000,1,2,0,1,0.9230,0.9246,0.0421,0.0424
+all,distractor none,random,52,0.0000,2,2,0,0,0.9190,0.9151,0.0433,0.0436
+all,distractor unrelated first,oracle,52,1.0000,49,2,47,0,0.3446,0.9137,0.0501,0.0426
+all,distractor unrelated first,epipolar,52,0.8269,49,10,39,0,0.3524,0.8958,0.0501,0.0415
+all,distractor unrelated first,focal,52,0.6538,48,19,30,1,0.3556,0.8833,0.0502,0.0461
+all,distractor unrelated first,epipolar_focal,52,0.6923,49,16,33,0,0.3446,0.8899,0.0496,0.0453
+all,distractor unrelated first,support,52,1.0000,49,2,47,0,0.3446,0.9137,0.0501,0.0426
+all,distractor unrelated first,confidence,52,0.4423,49,27,22,0,0.3437,0.6056,0.0496,0.0478
+all,distractor unrelated first,order,52,0.3654,48,32,17,1,0.3754,0.5833,0.0494,0.0463
+all,distractor unrelated first,matches,52,0.9808,49,3,46,0,0.3446,0.9137,0.0501,0.0426
+all,distractor unrelated first,sharpness,52,0.1538,49,41,8,0,0.3460,0.3381,0.0486,0.0459
+all,distractor unrelated first,random,52,0.0769,48,44,4,0,0.3286,0.3683,0.0506,0.0497
+all,distractor unrelated middle,oracle,52,1.0000,2,2,0,0,0.9101,0.9137,0.0431,0.0426
+all,distractor unrelated middle,epipolar,52,1.0000,2,2,0,0,0.9101,0.9137,0.0431,0.0426
+all,distractor unrelated middle,focal,52,0.8654,2,2,0,0,0.9149,0.9161,0.0431,0.0414
+all,distractor unrelated middle,epipolar_focal,52,0.9038,2,2,0,0,0.9149,0.9161,0.0431,0.0416
+all,distractor unrelated middle,support,52,1.0000,2,2,0,0,0.9101,0.9137,0.0431,0.0426
+all,distractor unrelated middle,confidence,52,0.9808,2,2,0,0,0.9101,0.9137,0.0431,0.0426
+all,distractor unrelated middle,order,52,0.9423,2,2,0,0,0.9131,0.9137,0.0431,0.0426
+all,distractor unrelated middle,matches,52,0.9808,2,2,0,0,0.9101,0.9137,0.0431,0.0426
+all,distractor unrelated middle,sharpness,52,0.1538,1,2,0,1,0.9190,0.9190,0.0421,0.0429
+all,distractor unrelated middle,random,52,0.1346,2,1,1,0,0.9071,0.9117,0.0432,0.0432
+held-out,blur all 15 px,epipolar,37,,2,2,0,0,0.8952,0.8921,0.0464,0.0476
+held-out,blur all 15 px,focal,37,,3,3,0,0,0.9127,0.9190,0.0477,0.0472
+held-out,blur all 15 px,epipolar_focal,37,,2,2,0,0,0.8952,0.8968,0.0484,0.0478
+held-out,blur all 15 px,support,37,,3,2,1,0,0.9048,0.9048,0.0469,0.0465
+held-out,blur all 15 px,confidence,37,,3,2,1,0,0.8952,0.8984,0.0451,0.0452
+held-out,blur all 15 px,order,37,,2,3,0,1,0.9048,0.9000,0.0477,0.0487
+held-out,blur all 15 px,matches,37,,2,2,0,0,0.9000,0.9032,0.0469,0.0485
+held-out,blur all 15 px,sharpness,37,,2,2,0,0,0.9016,0.9063,0.0459,0.0477
+held-out,blur all 15 px,random,37,,3,3,0,0,0.9063,0.8921,0.0474,0.0485
+held-out,blur all 30 px,epipolar,37,,12,12,1,1,0.7571,0.7698,0.0743,0.0757
+held-out,blur all 30 px,focal,37,,10,8,2,0,0.7825,0.7714,0.0737,0.0716
+held-out,blur all 30 px,epipolar_focal,37,,11,13,0,2,0.7540,0.7571,0.0755,0.0777
+held-out,blur all 30 px,support,37,,10,11,1,2,0.7381,0.7365,0.0743,0.0739
+held-out,blur all 30 px,confidence,37,,10,11,1,2,0.7540,0.7444,0.0751,0.0730
+held-out,blur all 30 px,order,37,,11,10,3,2,0.7810,0.7714,0.0751,0.0759
+held-out,blur all 30 px,matches,37,,12,14,1,3,0.7444,0.7571,0.0747,0.0757
+held-out,blur all 30 px,sharpness,37,,9,10,1,2,0.7397,0.7492,0.0751,0.0759
+held-out,blur all 30 px,random,37,,11,12,1,2,0.7381,0.7508,0.0765,0.0757
+held-out,blur all 5 px,epipolar,37,,1,2,0,1,0.9270,0.9270,0.0424,0.0428
+held-out,blur all 5 px,focal,37,,0,0,0,0,0.9333,0.9317,0.0423,0.0432
+held-out,blur all 5 px,epipolar_focal,37,,1,2,0,1,0.9317,0.9270,0.0420,0.0432
+held-out,blur all 5 px,support,37,,1,1,0,0,0.9333,0.9317,0.0402,0.0423
+held-out,blur all 5 px,confidence,37,,1,1,0,0,0.9270,0.9270,0.0402,0.0406
+held-out,blur all 5 px,order,37,,1,2,0,1,0.9254,0.9286,0.0430,0.0425
+held-out,blur all 5 px,matches,37,,1,1,0,0,0.9349,0.9302,0.0410,0.0424
+held-out,blur all 5 px,sharpness,37,,0,0,0,0,0.9333,0.9333,0.0402,0.0424
+held-out,blur all 5 px,random,37,,3,3,0,0,0.9238,0.9286,0.0426,0.0428
+held-out,blur all 50 px,epipolar,37,,32,33,1,2,0.5460,0.4889,0.1123,0.1087
+held-out,blur all 50 px,focal,37,,29,28,3,2,0.5206,0.4889,0.1116,0.1063
+held-out,blur all 50 px,epipolar_focal,37,,31,29,2,0,0.5429,0.5349,0.1116,0.1063
+held-out,blur all 50 px,support,37,,32,31,2,1,0.5175,0.4873,0.1081,0.1063
+held-out,blur all 50 px,confidence,37,,32,32,0,0,0.5159,0.4905,0.1120,0.1096
+held-out,blur all 50 px,order,37,,30,32,0,2,0.5270,0.5556,0.1131,0.1131
+held-out,blur all 50 px,matches,37,,33,33,1,1,0.4937,0.4889,0.1144,0.1087
+held-out,blur all 50 px,sharpness,37,,32,32,1,1,0.5111,0.5143,0.1138,0.1161
+held-out,blur all 50 px,random,37,,33,33,0,0,0.5333,0.5571,0.1120,0.1096
+held-out,blur none,epipolar,37,0.0000,2,1,1,0,0.9270,0.9286,0.0417,0.0423
+held-out,blur none,focal,37,0.0000,1,1,0,0,0.9270,0.9286,0.0402,0.0391
+held-out,blur none,epipolar_focal,37,0.0000,2,1,1,0,0.9286,0.9286,0.0402,0.0391
+held-out,blur none,support,37,0.0000,2,3,0,1,0.9286,0.9286,0.0404,0.0412
+held-out,blur none,confidence,37,0.0000,2,3,0,1,0.9302,0.9302,0.0397,0.0407
+held-out,blur none,order,37,0.0000,2,1,1,0,0.9238,0.9222,0.0405,0.0412
+held-out,blur none,matches,37,0.0000,2,3,0,1,0.9270,0.9286,0.0402,0.0391
+held-out,blur none,sharpness,37,0.0000,1,2,0,1,0.9317,0.9317,0.0402,0.0417
+held-out,blur none,random,37,0.0000,2,3,0,1,0.9254,0.9222,0.0415,0.0419
+held-out,blur one 15 px,oracle,37,1.0000,2,2,0,0,0.9286,0.9190,0.0418,0.0432
+held-out,blur one 15 px,epipolar,37,0.6216,2,1,1,0,0.9302,0.9238,0.0411,0.0432
+held-out,blur one 15 px,focal,37,0.3784,2,2,0,0,0.9286,0.9190,0.0385,0.0407
+held-out,blur one 15 px,epipolar_focal,37,0.4054,2,2,0,0,0.9286,0.9190,0.0407,0.0416
+held-out,blur one 15 px,support,37,0.0811,2,2,0,0,0.9222,0.9175,0.0411,0.0426
+held-out,blur one 15 px,confidence,37,0.1892,2,2,0,0,0.9286,0.9238,0.0399,0.0400
+held-out,blur one 15 px,order,37,0.1892,2,1,1,0,0.9238,0.9175,0.0415,0.0416
+held-out,blur one 15 px,matches,37,0.8108,2,2,0,0,0.9302,0.9238,0.0410,0.0407
+held-out,blur one 15 px,sharpness,37,1.0000,2,2,0,0,0.9286,0.9190,0.0418,0.0432
+held-out,blur one 15 px,random,37,0.1892,2,2,0,0,0.9222,0.9206,0.0416,0.0425
+held-out,blur one 30 px,oracle,37,1.0000,2,2,0,0,0.9206,0.9190,0.0433,0.0432
+held-out,blur one 30 px,epipolar,37,0.8108,2,2,0,0,0.9143,0.9190,0.0404,0.0432
+held-out,blur one 30 px,focal,37,0.4865,2,3,0,1,0.9063,0.9095,0.0404,0.0407
+held-out,blur one 30 px,epipolar_focal,37,0.5135,2,4,0,2,0.9048,0.9095,0.0409,0.0415
+held-out,blur one 30 px,support,37,0.2162,2,5,0,3,0.9000,0.8905,0.0420,0.0438
+held-out,blur one 30 px,confidence,37,0.7297,2,2,0,0,0.9206,0.9238,0.0404,0.0408
+held-out,blur one 30 px,order,37,0.5405,1,1,0,0,0.9127,0.9159,0.0433,0.0435
+held-out,blur one 30 px,matches,37,0.9459,2,2,0,0,0.9143,0.9190,0.0433,0.0432
+held-out,blur one 30 px,sharpness,37,1.0000,2,2,0,0,0.9206,0.9190,0.0433,0.0432
+held-out,blur one 30 px,random,37,0.1351,5,4,1,0,0.8778,0.8968,0.0416,0.0454
+held-out,blur one 5 px,oracle,37,1.0000,2,2,0,0,0.9238,0.9190,0.0433,0.0432
+held-out,blur one 5 px,epipolar,37,0.1892,2,3,0,1,0.9270,0.9238,0.0424,0.0437
+held-out,blur one 5 px,focal,37,0.1081,1,2,0,1,0.9286,0.9302,0.0409,0.0431
+held-out,blur one 5 px,epipolar_focal,37,0.1622,2,3,0,1,0.9270,0.9254,0.0417,0.0429
+held-out,blur one 5 px,support,37,0.0541,2,4,0,2,0.9238,0.9254,0.0424,0.0428
+held-out,blur one 5 px,confidence,37,0.0270,2,3,0,1,0.9286,0.9254,0.0413,0.0423
+held-out,blur one 5 px,order,37,0.1351,2,2,0,0,0.9190,0.9143,0.0423,0.0426
+held-out,blur one 5 px,matches,37,0.3514,2,2,0,0,0.9270,0.9254,0.0411,0.0398
+held-out,blur one 5 px,sharpness,37,0.9730,2,2,0,0,0.9238,0.9190,0.0433,0.0432
+held-out,blur one 5 px,random,37,0.1081,2,2,0,0,0.9254,0.9206,0.0426,0.0428
+held-out,blur one 50 px,oracle,37,1.0000,2,2,0,0,0.9222,0.9190,0.0436,0.0432
+held-out,blur one 50 px,epipolar,37,0.9459,2,2,0,0,0.9175,0.9159,0.0423,0.0432
+held-out,blur one 50 px,focal,37,0.7027,3,3,0,0,0.9127,0.9016,0.0435,0.0432
+held-out,blur one 50 px,epipolar_focal,37,0.7297,3,3,0,0,0.9063,0.9095,0.0435,0.0432
+held-out,blur one 50 px,support,37,0.6486,4,5,0,1,0.9095,0.9159,0.0434,0.0432
+held-out,blur one 50 px,confidence,37,0.8919,2,2,0,0,0.9206,0.9190,0.0436,0.0432
+held-out,blur one 50 px,order,37,0.8108,1,1,0,0,0.9190,0.9159,0.0436,0.0432
+held-out,blur one 50 px,matches,37,1.0000,2,2,0,0,0.9222,0.9190,0.0436,0.0432
+held-out,blur one 50 px,sharpness,37,1.0000,2,2,0,0,0.9222,0.9190,0.0436,0.0432
+held-out,blur one 50 px,random,37,0.2162,5,6,0,1,0.8000,0.8000,0.0455,0.0460
+held-out,distractor hard first,oracle,20,1.0000,11,2,9,0,0.6714,0.9137,0.0476,0.0457
+held-out,distractor hard first,epipolar,20,1.0000,11,2,9,0,0.6714,0.9137,0.0476,0.0457
+held-out,distractor hard first,focal,20,0.4000,11,7,4,0,0.6740,0.8230,0.0474,0.0459
+held-out,distractor hard first,epipolar_focal,20,0.8000,11,4,8,1,0.6714,0.8899,0.0476,0.0457
+held-out,distractor hard first,support,20,1.0000,11,2,9,0,0.6714,0.9137,0.0476,0.0457
+held-out,distractor hard first,confidence,20,0.1000,11,11,1,1,0.6744,0.6984,0.0479,0.0488
+held-out,distractor hard first,order,20,0.3000,10,7,3,0,0.6915,0.7980,0.0483,0.0487
+held-out,distractor hard first,matches,20,0.9500,11,2,9,0,0.6714,0.9024,0.0476,0.0457
+held-out,distractor hard first,sharpness,20,0.2500,11,10,2,1,0.6744,0.6992,0.0462,0.0466
+held-out,distractor hard first,random,20,0.1000,10,11,0,1,0.6929,0.6825,0.0470,0.0472
+held-out,distractor hard middle,oracle,20,1.0000,2,2,0,0,0.9089,0.9137,0.0428,0.0457
+held-out,distractor hard middle,epipolar,20,1.0000,2,2,0,0,0.9089,0.9137,0.0428,0.0457
+held-out,distractor hard middle,focal,20,0.7000,2,2,0,0,0.9089,0.9137,0.0428,0.0440
+held-out,distractor hard middle,epipolar_focal,20,0.8500,2,2,0,0,0.9089,0.9137,0.0428,0.0440
+held-out,distractor hard middle,support,20,1.0000,2,2,0,0,0.9089,0.9137,0.0428,0.0457
+held-out,distractor hard middle,confidence,20,1.0000,2,2,0,0,0.9089,0.9137,0.0428,0.0457
+held-out,distractor hard middle,order,20,0.8000,2,2,0,0,0.9089,0.9137,0.0430,0.0457
+held-out,distractor hard middle,matches,20,0.9000,2,2,0,0,0.9149,0.9190,0.0428,0.0457
+held-out,distractor hard middle,sharpness,20,0.2500,1,2,0,1,0.9183,0.9218,0.0404,0.0428
+held-out,distractor hard middle,random,20,0.2500,2,3,0,1,0.9083,0.9121,0.0429,0.0457
+held-out,distractor none,epipolar,37,0.0000,2,1,1,0,0.9270,0.9286,0.0417,0.0423
+held-out,distractor none,focal,37,0.0000,1,1,0,0,0.9270,0.9286,0.0402,0.0391
+held-out,distractor none,epipolar_focal,37,0.0000,2,1,1,0,0.9286,0.9286,0.0402,0.0391
+held-out,distractor none,support,37,0.0000,2,3,0,1,0.9286,0.9286,0.0404,0.0412
+held-out,distractor none,confidence,37,0.0000,2,3,0,1,0.9302,0.9302,0.0397,0.0407
+held-out,distractor none,order,37,0.0000,2,1,1,0,0.9238,0.9222,0.0405,0.0412
+held-out,distractor none,matches,37,0.0000,2,3,0,1,0.9270,0.9286,0.0402,0.0391
+held-out,distractor none,sharpness,37,0.0000,1,2,0,1,0.9317,0.9317,0.0402,0.0417
+held-out,distractor none,random,37,0.0000,2,2,0,0,0.9254,0.9317,0.0409,0.0435
+held-out,distractor unrelated first,oracle,37,1.0000,34,2,32,0,0.3429,0.9262,0.0516,0.0411
+held-out,distractor unrelated first,epipolar,37,0.8649,34,6,28,0,0.3429,0.9179,0.0516,0.0411
+held-out,distractor unrelated first,focal,37,0.6757,33,13,21,1,0.3492,0.8893,0.0516,0.0469
+held-out,distractor unrelated first,epipolar_focal,37,0.6486,34,13,21,0,0.3429,0.8893,0.0516,0.0444
+held-out,distractor unrelated first,support,37,1.0000,34,2,32,0,0.3429,0.9262,0.0516,0.0411
+held-out,distractor unrelated first,confidence,37,0.4865,34,17,17,0,0.3429,0.7512,0.0520,0.0498
+held-out,distractor unrelated first,order,37,0.2703,33,26,8,1,0.3746,0.5127,0.0520,0.0465
+held-out,distractor unrelated first,matches,37,0.9730,34,3,31,0,0.3429,0.9262,0.0516,0.0411
+held-out,distractor unrelated first,sharpness,37,0.2162,34,27,7,0,0.3524,0.3397,0.0503,0.0464
+held-out,distractor unrelated first,random,37,0.0541,33,31,2,0,0.3286,0.3302,0.0528,0.0520
+held-out,distractor unrelated middle,oracle,37,1.0000,2,2,0,0,0.9226,0.9262,0.0424,0.0411
+held-out,distractor unrelated middle,epipolar,37,1.0000,2,2,0,0,0.9226,0.9262,0.0424,0.0411
+held-out,distractor unrelated middle,focal,37,0.8108,2,2,0,0,0.9226,0.9262,0.0424,0.0405
+held-out,distractor unrelated middle,epipolar_focal,37,0.8649,2,2,0,0,0.9226,0.9262,0.0424,0.0411
+held-out,distractor unrelated middle,support,37,1.0000,2,2,0,0,0.9226,0.9262,0.0424,0.0411
+held-out,distractor unrelated middle,confidence,37,0.9730,2,2,0,0,0.9226,0.9254,0.0424,0.0411
+held-out,distractor unrelated middle,order,37,0.9189,2,2,0,0,0.9226,0.9262,0.0424,0.0411
+held-out,distractor unrelated middle,matches,37,0.9730,2,2,0,0,0.9226,0.9262,0.0424,0.0411
+held-out,distractor unrelated middle,sharpness,37,0.2162,1,2,0,1,0.9345,0.9357,0.0408,0.0422
+held-out,distractor unrelated middle,random,37,0.1351,2,1,1,0,0.9254,0.9238,0.0421,0.0431

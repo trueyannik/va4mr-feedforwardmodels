@@ -1,0 +1,56 @@
+{
+  "manifest": "results/manifests/wp2_distractor.jsonl",
+  "model": "vggt",
+  "n_groups": 30,
+  "median": {
+    "n_views": 9.0,
+    "forward_gpu_s": 0.4257,
+    "forward_wall_s": 0.4954,
+    "reverse_gpu_s": 0.4175,
+    "reverse_wall_s": 0.4874,
+    "stability_compare_s": 0.0218,
+    "confidence_s": 0.1036,
+    "depth_point_s": 0.3754,
+    "multiview_s": 0.2973,
+    "matching_epipolar_s": 2.1318,
+    "two_view_reference_s": 4.317,
+    "gpu_peak_gb": 8.4809
+  },
+  "q10": {
+    "n_views": 8.0,
+    "forward_gpu_s": 0.367,
+    "forward_wall_s": 0.4297,
+    "reverse_gpu_s": 0.3596,
+    "reverse_wall_s": 0.4308,
+    "stability_compare_s": 0.0189,
+    "confidence_s": 0.0944,
+    "depth_point_s": 0.3437,
+    "multiview_s": 0.2507,
+    "matching_epipolar_s": 1.0838,
+    "two_view_reference_s": 2.1047,
+    "gpu_peak_gb": 8.43
+  },
+  "q90": {
+    "n_views": 9.0,
+    "forward_gpu_s": 0.4349,
+    "forward_wall_s": 0.5137,
+    "reverse_gpu_s": 0.4184,
+    "reverse_wall_s": 0.4983,
+    "stability_compare_s": 0.029,
+    "confidence_s": 0.1131,
+    "depth_point_s": 0.3943,
+    "multiview_s": 0.3268,
+    "matching_epipolar_s": 3.1988,
+    "two_view_reference_s": 6.1886,
+    "gpu_peak_gb": 8.4809
+  },
+  "cpu_threads": 1,
+  "host": "040f7c4e7c0f",
+  "cpu": "x86_64",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "torch": "2.14.1+cu132",
+  "repo": {
+    "commit": "8ee3b3afa74ac29d9545a191dd401624c1ee5853",
+    "dirty": false
+  }
+}

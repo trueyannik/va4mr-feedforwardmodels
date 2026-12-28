@@ -1,0 +1,12 @@
+{
+  "model": "vggt",
+  "manifest": "results/manifests/wp2_distractor.jsonl",
+  "where": "distractor_pos=first",
+  "n_groups": 74,
+  "n_forward_passes": 740,
+  "total_s": 444.9985233908519,
+  "repo": {
+    "commit": "8ee3b3afa74ac29d9545a191dd401624c1ee5853",
+    "dirty": false
+  }
+}

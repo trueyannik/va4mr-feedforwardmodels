@@ -1,0 +1,23 @@
+rule,unrelated_hit,unrelated_fail,hard_hit,hard_fail
+Best possible (the distractor),1.0000,2.0000,1.0000,2.0000
+No other image confirms it (support),0.9808,2.5000,1.0000,2.0000
+Fewest matches (images only),0.9808,3.0000,0.9545,2.0000
+"Two-view reference (8-point), rotation",0.9712,3.5000,0.9773,2.5000
+"Two-view reference (5-point), rotation",0.9615,4.0000,1.0000,2.0000
+Multi-view agreement,0.8846,6.5000,1.0000,2.0000
+"Epipolar, median distance",0.8846,7.0000,0.9545,2.0000
+"Two-view reference (8-point), translation",0.8558,9.5000,0.9318,2.5000
+Epipolar check,0.8269,10.0000,1.0000,2.0000
+"Two-view reference (5-point), translation",0.6923,15.0000,0.7727,5.0000
+Worst of the two (epipolar + focal),0.6603,17.6667,0.6742,5.5000
+Focal length,0.6538,19.0000,0.3636,8.0000
+"Confidence, depth (mean)",0.5577,21.0000,0.5000,9.0000
+"Confidence, depth (median)",0.4893,24.4306,0.5000,10.0000
+Reverse pass (per image),0.3654,32.0000,0.3182,7.0000
+Combination of the five (per image),0.2596,36.5000,0.3182,11.0000
+Sharpness (images only),0.1538,41.0000,0.2273,11.0000
+Random image,0.1111,43.4444,0.1111,11.1111
+"Confidence, points (median)",0.0498,46.1448,0.0960,12.6667
+"Depth against point map, agreement",0.0192,48.0000,0.0455,11.0000
+"Depth against point map, error",0.0000,49.0000,0.0000,12.0000
+"Confidence, points (mean)",0.0000,49.0000,0.0909,13.0000
