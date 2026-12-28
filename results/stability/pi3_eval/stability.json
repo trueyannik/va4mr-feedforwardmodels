@@ -1,0 +1,88 @@
+{
+  "runs": "results/pi3",
+  "stability": "results/stability",
+  "model": "pi3",
+  "args": {
+    "runs": "results/pi3",
+    "stability": "results/stability",
+    "model": "pi3",
+    "wp4": "results/pi3/wp4/detection.json",
+    "out": "results/stability/pi3_eval",
+    "n_boot": 1000
+  },
+  "repo": {
+    "commit": "f6cdd612655ff6a25b898f691f9374fb15c9d033",
+    "dirty": false
+  },
+  "selected": "stab_rot_median",
+  "dev_auroc": {
+    "stab_pose_median": 0.7374045801526717,
+    "stab_pose_mean": 0.7083969465648855,
+    "stab_rot_median": 0.8221374045801527,
+    "stab_rot_mean": 0.767175572519084,
+    "stab_trans_median": 0.7587786259541984,
+    "stab_trans_mean": 0.7251908396946565,
+    "stab_agree30": 0.45038167938931295,
+    "stab_view_max": 0.7076335877862595,
+    "stab_baseline_logratio": 0.7694656488549618
+  },
+  "wp4_selected": {
+    "confidence": "dconf_median",
+    "depth-point": "dp_agree",
+    "multi-view": "mv_overlap_mean",
+    "epipolar": "epi_inlier_1px",
+    "two-view ref.": "ref_trans_err",
+    "input-only": "in_matches_mean"
+  },
+  "definitions": {
+    "fail": "auc30 < 0.7 in the main run",
+    "dev": [
+      "fr1_xyz",
+      "fr1_desk"
+    ],
+    "nan": "least reliable",
+    "combination_plus_stability": "rank average of the five dev-selected scores and the selected stability score"
+  },
+  "reproduction": [
+    {
+      "scenario": "clean",
+      "groups": 192,
+      "max_abs_diff_auc30": 0.0,
+      "groups_diff_above_0.01": 0,
+      "label_flips": 0,
+      "max_abs_diff_rre_median": 0.0
+    },
+    {
+      "scenario": "overlap",
+      "groups": 240,
+      "max_abs_diff_auc30": 0.0,
+      "groups_diff_above_0.01": 0,
+      "label_flips": 0,
+      "max_abs_diff_rre_median": 0.0
+    },
+    {
+      "scenario": "isolated",
+      "groups": 24,
+      "max_abs_diff_auc30": 0.0,
+      "groups_diff_above_0.01": 0,
+      "label_flips": 0,
+      "max_abs_diff_rre_median": 0.0
+    },
+    {
+      "scenario": "blur",
+      "groups": 468,
+      "max_abs_diff_auc30": 0.0,
+      "groups_diff_above_0.01": 0,
+      "label_flips": 0,
+      "max_abs_diff_rre_median": 0.0
+    },
+    {
+      "scenario": "distractor",
+      "groups": 200,
+      "max_abs_diff_auc30": 0.0,
+      "groups_diff_above_0.01": 0,
+      "label_flips": 0,
+      "max_abs_diff_rre_median": 0.0
+    }
+  ]
+}

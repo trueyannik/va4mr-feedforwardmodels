@@ -1,0 +1,18 @@
+scenario_run,level,groups,fail_fwd,fail_rev,auc30_fwd,auc30_rev,stab_pose_median,fail_only_fwd,fail_only_rev,fail_both
+clean,,192,5,5,0.9339,0.9351,0.0765,1,1,4
+overlap,,240,6,7,0.9315,0.9333,0.0652,0,1,6
+isolated,,24,5,5,0.9101,0.9089,0.0412,0,0,5
+blur,none 0px,52,2,2,0.9238,0.9244,0.0798,0,0,2
+blur,one 5px,52,2,2,0.9244,0.9238,0.0753,0,0,2
+blur,one 15px,52,2,2,0.9238,0.9232,0.0812,0,0,2
+blur,one 30px,52,3,3,0.9048,0.9042,0.0792,0,0,3
+blur,one 50px,52,5,5,0.8482,0.8470,0.0950,0,0,5
+blur,all 5px,52,3,3,0.9179,0.9173,0.0708,0,0,3
+blur,all 15px,52,4,5,0.9042,0.9018,0.0807,0,1,4
+blur,all 30px,52,8,8,0.8464,0.8458,0.1109,0,0,8
+blur,all 50px,52,22,22,0.7173,0.7190,0.1214,0,0,22
+distractor,none none,52,2,2,0.9238,0.9244,0.0798,0,0,2
+distractor,unrelated first,52,1,1,0.9214,0.9208,0.1085,0,0,1
+distractor,unrelated middle,52,1,1,0.9202,0.9208,0.1092,0,0,1
+distractor,hard first,22,2,2,0.9155,0.9143,0.1048,0,0,2
+distractor,hard middle,22,2,2,0.9155,0.9143,0.0984,0,0,2
