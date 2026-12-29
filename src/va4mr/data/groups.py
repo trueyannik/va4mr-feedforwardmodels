@@ -17,6 +17,7 @@ import numpy as np
 
 from ..geometry import covisibility, invert_se3
 from .perturb import apply_perturbation, as_list
+from .eth3d import Eth3dSequence, is_eth3d
 from .tum import DEFAULT_DATA_ROOT, TumSequence
 
 
@@ -110,7 +111,7 @@ def fixed_stride_groups(
 
 
 class SequenceCache:
-    """Opens each TUM sequence once."""
+    """Opens each TUM or ETH3D sequence once."""
 
     def __init__(self, data_root: str | Path = DEFAULT_DATA_ROOT, **seq_kwargs):
         self.data_root = Path(data_root)
@@ -119,7 +120,11 @@ class SequenceCache:
 
     def __getitem__(self, name: str) -> TumSequence:
         if name not in self._seqs:
-            self._seqs[name] = TumSequence(name, data_root=self.data_root, **self.seq_kwargs)
+            folder = self.data_root / name
+            if is_eth3d(folder):
+                self._seqs[name] = Eth3dSequence(folder, **self.seq_kwargs)
+            else:
+                self._seqs[name] = TumSequence(name, data_root=self.data_root, **self.seq_kwargs)
         return self._seqs[name]
 
 
