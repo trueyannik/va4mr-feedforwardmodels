@@ -1,0 +1,17 @@
+{
+  "manifest": "results/eth3d/manifests/clean.jsonl",
+  "pred_dir": "/workspace/preds_eth/eth3d_pi3_clean",
+  "model": null,
+  "oracle_noise": null,
+  "undistort": false,
+  "thr_px": 3.0,
+  "min_matches": 15,
+  "n_groups": 202,
+  "n_missing": 0,
+  "workers": 8,
+  "total_s": 74.80153662804514,
+  "repo": {
+    "commit": "9242262e7de94a64125e17e65039377bbf2f6dfa",
+    "dirty": true
+  }
+}

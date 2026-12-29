@@ -1,0 +1,42 @@
+{
+  "scenario": "blur",
+  "args": {
+    "scenario": "blur",
+    "data_root": "/workspace/data_eth3d/seq",
+    "seed": 0,
+    "workers": null,
+    "out": "results/eth3d/manifests/blur.jsonl",
+    "bases": "results/eth3d/manifests/clean.jsonl",
+    "per_seq": 10,
+    "max_shared": 0,
+    "lengths": [
+      5.7734,
+      17.3203,
+      34.6406,
+      57.7344
+    ],
+    "modes": [
+      "one",
+      "all"
+    ]
+  },
+  "n_groups": 648,
+  "n_perturbed": 576,
+  "stats": {
+    "bases": 72,
+    "per_sequence": {
+      "desk_3": 10,
+      "table_3": 10,
+      "sofa_1": 9,
+      "plant_scene_1": 7,
+      "sfm_garden": 10,
+      "sfm_bench": 10,
+      "sfm_house_loop": 10,
+      "sfm_lab_room_1": 6
+    }
+  },
+  "repo": {
+    "commit": "9242262e7de94a64125e17e65039377bbf2f6dfa",
+    "dirty": true
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "args": {
+    "model": "pi3",
+    "runs": "results/pi3",
+    "stability": "results/stability",
+    "cameras": "results/cameras/pi3.npz",
+    "subset": "[]",
+    "scenarios": "['clean', 'blur', 'distractor']",
+    "n_boot": "1000",
+    "out": "results/eth3d/tum_same_scenarios_pi3"
+  },
+  "scores_from_tum": {
+    "confidence": "dconf_median",
+    "depth-point": "dp_agree",
+    "multi-view": "mv_overlap_mean",
+    "epipolar": "epi_inlier_1px",
+    "two-view ref.": "ref_trans_err",
+    "input-only": "in_matches_mean",
+    "reverse pass": "stab_rot_median"
+  },
+  "fail": "auc30 < 0.7",
+  "hidden": "fail and abs_rel_group <= 0.065",
+  "repo": {
+    "commit": "9242262e7de94a64125e17e65039377bbf2f6dfa",
+    "dirty": true
+  }
+}

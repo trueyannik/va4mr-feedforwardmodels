@@ -1,0 +1,46 @@
+level,groups,failures,hidden,auc30_median,abs_rel_median,subset
+blur all 17.3 px,72,7,5,0.9012,0.0267,all sequences
+blur all 34.6 px,72,13,4,0.8536,0.0357,all sequences
+blur all 5.8 px,72,5,3,0.9268,0.0217,all sequences
+blur all 57.7 px,72,38,10,0.6964,0.0694,all sequences
+blur none 0.0 px,72,5,3,0.9226,0.0212,all sequences
+blur one 17.3 px,72,4,4,0.9155,0.0220,all sequences
+blur one 34.6 px,72,4,4,0.9060,0.0239,all sequences
+blur one 5.8 px,72,4,3,0.9196,0.0214,all sequences
+blur one 57.7 px,72,5,3,0.8804,0.0242,all sequences
+clean,202,15,12,0.9196,0.0250,all sequences
+distractor hard first,36,6,4,0.9042,0.0353,all sequences
+distractor hard middle,36,6,4,0.9030,0.0355,all sequences
+distractor none none,72,5,3,0.9226,0.0212,all sequences
+distractor unrelated first,72,1,1,0.9137,0.0215,all sequences
+distractor unrelated middle,72,1,1,0.9149,0.0214,all sequences
+blur all 17.3 px,36,6,5,0.8917,0.0319,outdoor_lab
+blur all 34.6 px,36,9,4,0.8208,0.0495,outdoor_lab
+blur all 5.8 px,36,5,3,0.9268,0.0275,outdoor_lab
+blur all 57.7 px,36,20,4,0.6964,0.0774,outdoor_lab
+blur none 0.0 px,36,5,3,0.9137,0.0290,outdoor_lab
+blur one 17.3 px,36,4,4,0.9083,0.0282,outdoor_lab
+blur one 34.6 px,36,4,4,0.9024,0.0284,outdoor_lab
+blur one 5.8 px,36,4,3,0.9125,0.0272,outdoor_lab
+blur one 57.7 px,36,5,3,0.8851,0.0313,outdoor_lab
+clean,102,15,12,0.9042,0.0279,outdoor_lab
+distractor hard first,26,6,4,0.8946,0.0281,outdoor_lab
+distractor hard middle,26,6,4,0.8946,0.0281,outdoor_lab
+distractor none none,36,5,3,0.9137,0.0290,outdoor_lab
+distractor unrelated first,36,1,1,0.9042,0.0280,outdoor_lab
+distractor unrelated middle,36,1,1,0.9042,0.0279,outdoor_lab
+blur all 17.3 px,36,1,0,0.9095,0.0188,other
+blur all 34.6 px,36,4,0,0.8649,0.0293,other
+blur all 5.8 px,36,0,0,0.9268,0.0143,other
+blur all 57.7 px,36,18,6,0.7012,0.0531,other
+blur none 0.0 px,36,0,0,0.9238,0.0151,other
+blur one 17.3 px,36,0,0,0.9167,0.0155,other
+blur one 34.6 px,36,0,0,0.9113,0.0160,other
+blur one 5.8 px,36,0,0,0.9232,0.0149,other
+blur one 57.7 px,36,0,0,0.8708,0.0190,other
+clean,100,0,0,0.9232,0.0182,other
+distractor hard first,10,0,0,0.9107,0.0490,other
+distractor hard middle,10,0,0,0.9083,0.0491,other
+distractor none none,36,0,0,0.9238,0.0151,other
+distractor unrelated first,36,0,0,0.9161,0.0163,other
+distractor unrelated middle,36,0,0,0.9173,0.0164,other

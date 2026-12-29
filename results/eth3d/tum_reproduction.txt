@@ -1,0 +1,92 @@
+          pi3.npz: 104 groups are not in the reference and are left out
+EXACT     cameras/pi3.npz                                  0/209740 unequal
+          vggt.npz: 104 groups are not in the reference and are left out
+EXACT     cameras/vggt.npz                                 0/209740 unequal
+EXACT     focal_spread/auroc.csv                           0/768 unequal
+DIFFERENT manifests/wp1_clean.jsonl                        192/192 unequal, max |diff| nan in info.overlap_best_min, info.overlap_mean, info.overlap_min, info.overlap_ref_min
+DIFFERENT manifests/wp2_blur.jsonl                         468/468 unequal, max |diff| nan in info.overlap_best_min, info.overlap_mean, info.overlap_min, info.overlap_ref_min
+DIFFERENT manifests/wp2_distractor.jsonl                   200/200 unequal, max |diff| nan in info.overlap_best_min, info.overlap_mean, info.overlap_min, info.overlap_ref_min
+EXACT     manifests/wp2_isolated.jsonl                     0/24 unequal
+EXACT     manifests/wp2_overlap.jsonl                      0/240 unequal
+EXACT     pi3/pi3_blur/groups.csv                          0/18252 unequal
+EXACT     pi3/pi3_blur/scores_groups.csv                   0/15444 unequal
+EXACT     pi3/pi3_blur/scores_views.csv                    0/74880 unequal
+EXACT     pi3/pi3_blur/summary.csv                         0/208 unequal
+EXACT     pi3/pi3_blur/views.csv                           0/86112 unequal
+EXACT     pi3/pi3_clean/groups.csv                         0/6720 unequal
+EXACT     pi3/pi3_clean/scores_groups.csv                  0/6336 unequal
+EXACT     pi3/pi3_clean/scores_views.csv                   0/30720 unequal
+EXACT     pi3/pi3_clean/summary.csv                        0/208 unequal
+EXACT     pi3/pi3_clean/views.csv                          0/33792 unequal
+EXACT     pi3/pi3_distractor/groups.csv                    0/8200 unequal
+EXACT     pi3/pi3_distractor/scores_groups.csv             0/6600 unequal
+EXACT     pi3/pi3_distractor/scores_views.csv              0/34960 unequal
+EXACT     pi3/pi3_distractor/summary.csv                   0/208 unequal
+EXACT     pi3/pi3_distractor/views.csv                     0/40204 unequal
+EXACT     pi3/pi3_isolated/groups.csv                      0/888 unequal
+EXACT     pi3/pi3_isolated/scores_groups.csv               0/792 unequal
+EXACT     pi3/pi3_isolated/scores_views.csv                0/3840 unequal
+EXACT     pi3/pi3_isolated/summary.csv                     0/156 unequal
+EXACT     pi3/pi3_isolated/views.csv                       0/4224 unequal
+EXACT     pi3/pi3_overlap/groups.csv                       0/8880 unequal
+EXACT     pi3/pi3_overlap/scores_groups.csv                0/7920 unequal
+EXACT     pi3/pi3_overlap/scores_views.csv                 0/38400 unequal
+EXACT     pi3/pi3_overlap/summary.csv                      0/208 unequal
+EXACT     pi3/pi3_overlap/views.csv                        0/42240 unequal
+EXACT     pi3/wp4/detection_groups.csv                     0/17898 unequal
+EXACT     pi3/wp4/detection_views.csv                      0/3135 unequal
+EXACT     pi3/wp4/risk_coverage.csv                        0/65384 unequal
+EXACT     stability/detection_stability.csv                0/5200 unequal
+EXACT     stability/order_effect.csv                       0/187 unequal
+EXACT     stability/pi3_blur/poses.npz                     0/195624 unequal
+EXACT     stability/pi3_blur/stability_groups.csv          0/14040 unequal
+EXACT     stability/pi3_clean/poses.npz                    0/80256 unequal
+EXACT     stability/pi3_clean/stability_groups.csv         0/5760 unequal
+EXACT     stability/pi3_distractor/poses.npz               0/94000 unequal
+EXACT     stability/pi3_distractor/stability_groups.csv    0/6000 unequal
+EXACT     stability/pi3_eval/detection_stability.csv       0/4680 unequal
+EXACT     stability/pi3_eval/order_effect.csv              0/187 unequal
+EXACT     stability/pi3_isolated/poses.npz                 0/10032 unequal
+EXACT     stability/pi3_isolated/stability_groups.csv      0/720 unequal
+EXACT     stability/pi3_overlap/poses.npz                  0/100320 unequal
+EXACT     stability/pi3_overlap/stability_groups.csv       0/7200 unequal
+EXACT     stability/vggt_blur/poses.npz                    0/195624 unequal
+DIFFERENT stability/vggt_blur/stability_groups.csv         1364/14040 unequal, max |diff| 1.42e-14 in stab_pose_median
+EXACT     stability/vggt_clean/poses.npz                   0/80256 unequal
+DIFFERENT stability/vggt_clean/stability_groups.csv        520/5760 unequal, max |diff| 5.33e-15 in rte_mean_fwd
+EXACT     stability/vggt_distractor/poses.npz              0/94000 unequal
+DIFFERENT stability/vggt_distractor/stability_groups.csv   628/6000 unequal, max |diff| 4.26e-14 in stab_view_max
+EXACT     stability/vggt_isolated/poses.npz                0/10032 unequal
+DIFFERENT stability/vggt_isolated/stability_groups.csv     82/720 unequal, max |diff| 1.42e-14 in stab_rot_mean
+EXACT     stability/vggt_overlap/poses.npz                 0/100320 unequal
+DIFFERENT stability/vggt_overlap/stability_groups.csv      626/7200 unequal, max |diff| 5.33e-15 in rte_median_fwd
+EXACT     wp3/vggt_blur/groups.csv                         0/18252 unequal
+EXACT     wp3/vggt_blur/scores_groups.csv                  0/15444 unequal
+EXACT     wp3/vggt_blur/scores_views.csv                   0/74880 unequal
+EXACT     wp3/vggt_blur/summary.csv                        0/208 unequal
+EXACT     wp3/vggt_blur/views.csv                          0/86112 unequal
+EXACT     wp3/vggt_clean/groups.csv                        0/6720 unequal
+EXACT     wp3/vggt_clean/scores_groups.csv                 0/6336 unequal
+EXACT     wp3/vggt_clean/scores_views.csv                  0/30720 unequal
+EXACT     wp3/vggt_clean/summary.csv                       0/208 unequal
+EXACT     wp3/vggt_clean/views.csv                         0/33792 unequal
+EXACT     wp3/vggt_distractor/groups.csv                   0/8200 unequal
+EXACT     wp3/vggt_distractor/scores_groups.csv            0/6600 unequal
+EXACT     wp3/vggt_distractor/scores_views.csv             0/34960 unequal
+EXACT     wp3/vggt_distractor/summary.csv                  0/208 unequal
+EXACT     wp3/vggt_distractor/views.csv                    0/40204 unequal
+EXACT     wp3/vggt_isolated/groups.csv                     0/888 unequal
+EXACT     wp3/vggt_isolated/scores_groups.csv              0/792 unequal
+EXACT     wp3/vggt_isolated/scores_views.csv               0/3840 unequal
+EXACT     wp3/vggt_isolated/summary.csv                    0/156 unequal
+EXACT     wp3/vggt_isolated/views.csv                      0/4224 unequal
+EXACT     wp3/vggt_overlap/groups.csv                      0/8880 unequal
+EXACT     wp3/vggt_overlap/scores_groups.csv               0/7920 unequal
+EXACT     wp3/vggt_overlap/scores_views.csv                0/38400 unequal
+EXACT     wp3/vggt_overlap/summary.csv                     0/208 unequal
+EXACT     wp3/vggt_overlap/views.csv                       0/42240 unequal
+EXACT     wp4/detection_groups.csv                         0/19076 unequal
+EXACT     wp4/detection_views.csv                          0/3135 unequal
+EXACT     wp4/risk_coverage.csv                            0/63008 unequal
+
+80 files exact, 8 different, 0 without a reference

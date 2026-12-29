@@ -1,0 +1,48 @@
+{
+  "scenario": "distractor",
+  "args": {
+    "scenario": "distractor",
+    "data_root": "/workspace/data_eth3d/seq",
+    "seed": 0,
+    "workers": 4,
+    "out": "results/eth3d/manifests/distractor_hall.jsonl",
+    "bases": "results/eth3d/manifests/clean_hall.jsonl",
+    "per_seq": 10,
+    "max_shared": 0,
+    "kinds": [
+      "unrelated",
+      "hard"
+    ],
+    "positions": [
+      "first",
+      "middle"
+    ],
+    "pool": [
+      "sfm_garden",
+      "sfm_bench",
+      "sfm_house_loop"
+    ],
+    "min_gap": 3.0,
+    "max_overlap": 0.05
+  },
+  "n_groups": 132,
+  "n_perturbed": 96,
+  "stats": {
+    "bases": 36,
+    "per_sequence": {
+      "desk_3": 10,
+      "table_3": 10,
+      "sofa_1": 9,
+      "plant_scene_1": 7
+    },
+    "no_hard_distractor": {
+      "table_3": 10,
+      "sofa_1": 7,
+      "plant_scene_1": 7
+    }
+  },
+  "repo": {
+    "commit": "9242262e7de94a64125e17e65039377bbf2f6dfa",
+    "dirty": true
+  }
+}

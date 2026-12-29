@@ -1,0 +1,136 @@
+subset,pool,score,groups,failures,auroc,lo,hi,vs_images_only,vs_lo,vs_hi
+all sequences,all,confidence,994,277,0.7859,0.7437,0.8286,0.1156,0.0551,0.1750
+all sequences,all,depth vs. points,994,277,0.7943,0.7514,0.8334,0.1240,0.0577,0.1877
+all sequences,all,multi-view,994,277,0.7104,0.6722,0.7539,0.0402,-0.0251,0.1091
+all sequences,all,epipolar check,994,277,0.7170,0.6506,0.7806,0.0467,-0.0161,0.1061
+all sequences,all,two-view reference,994,277,0.6220,0.5478,0.6977,-0.0483,-0.1055,0.0139
+all sequences,all,images only,994,277,0.6703,0.6205,0.7213,0.0000,0.0000,0.0000
+all sequences,all,focal length spread,994,277,0.8113,0.7633,0.8576,0.1410,0.0831,0.1999
+all sequences,all,reverse pass,994,277,0.9147,0.8778,0.9474,0.2444,0.1973,0.2897
+all sequences,all,combination of five,994,277,0.8009,0.7531,0.8496,0.1306,0.0777,0.1832
+all sequences,hidden,confidence,853,136,0.7806,0.7163,0.8462,0.1834,0.0971,0.2662
+all sequences,hidden,depth vs. points,853,136,0.7757,0.7116,0.8373,0.1786,0.0635,0.2745
+all sequences,hidden,multi-view,853,136,0.7003,0.6291,0.7705,0.1032,0.0111,0.1930
+all sequences,hidden,epipolar check,853,136,0.6611,0.5957,0.7270,0.0639,-0.0033,0.1304
+all sequences,hidden,two-view reference,853,136,0.5139,0.4173,0.6087,-0.0833,-0.1598,-0.0094
+all sequences,hidden,images only,853,136,0.5971,0.5088,0.6810,0.0000,0.0000,0.0000
+all sequences,hidden,focal length spread,853,136,0.7459,0.6741,0.8050,0.1488,0.0637,0.2315
+all sequences,hidden,reverse pass,853,136,0.8610,0.7986,0.9157,0.2638,0.1894,0.3333
+all sequences,hidden,combination of five,853,136,0.7417,0.6648,0.8169,0.1445,0.0706,0.2156
+all sequences,clean,confidence,202,28,0.7383,0.6600,0.8188,0.3007,0.1874,0.4162
+all sequences,clean,depth vs. points,202,28,0.6318,0.5306,0.7374,0.1942,0.0692,0.3203
+all sequences,clean,multi-view,202,28,0.5850,0.4836,0.6949,0.1474,0.0342,0.2719
+all sequences,clean,epipolar check,202,28,0.5391,0.4281,0.6553,0.1015,-0.0082,0.2077
+all sequences,clean,two-view reference,202,28,0.3987,0.2779,0.5305,-0.0389,-0.1458,0.0652
+all sequences,clean,images only,202,28,0.4376,0.3125,0.5732,0.0000,0.0000,0.0000
+all sequences,clean,focal length spread,202,28,0.7438,0.6464,0.8312,0.3062,0.1812,0.4232
+all sequences,clean,reverse pass,202,28,0.7734,0.6755,0.8674,0.3358,0.2378,0.4460
+all sequences,clean,combination of five,202,28,0.5862,0.4600,0.7219,0.1486,0.0464,0.2580
+all sequences,blur,confidence,648,150,0.7143,0.6554,0.7738,-0.0165,-0.0940,0.0701
+all sequences,blur,depth vs. points,648,150,0.7407,0.6873,0.7942,0.0098,-0.0769,0.1039
+all sequences,blur,multi-view,648,150,0.6332,0.5753,0.6919,-0.0976,-0.1767,-0.0117
+all sequences,blur,epipolar check,648,150,0.7020,0.6224,0.7788,-0.0288,-0.1135,0.0463
+all sequences,blur,two-view reference,648,150,0.6435,0.5613,0.7404,-0.0873,-0.1555,-0.0197
+all sequences,blur,images only,648,150,0.7308,0.6538,0.8062,0.0000,0.0000,0.0000
+all sequences,blur,focal length spread,648,150,0.8446,0.7865,0.8958,0.1138,0.0448,0.1830
+all sequences,blur,reverse pass,648,150,0.9022,0.8435,0.9483,0.1714,0.1200,0.2311
+all sequences,blur,combination of five,648,150,0.7595,0.7022,0.8169,0.0287,-0.0275,0.0897
+all sequences,distractor,confidence,288,113,0.8975,0.8490,0.9443,0.2542,0.1855,0.3191
+all sequences,distractor,depth vs. points,288,113,0.9208,0.8717,0.9643,0.2775,0.2002,0.3474
+all sequences,distractor,multi-view,288,113,0.8217,0.7614,0.8833,0.1784,0.0939,0.2622
+all sequences,distractor,epipolar check,288,113,0.7989,0.7190,0.8714,0.1556,0.0915,0.2212
+all sequences,distractor,two-view reference,288,113,0.6558,0.5770,0.7372,0.0125,-0.0533,0.0846
+all sequences,distractor,images only,288,113,0.6433,0.5919,0.6970,0.0000,0.0000,0.0000
+all sequences,distractor,focal length spread,288,113,0.7784,0.7055,0.8454,0.1350,0.0446,0.2235
+all sequences,distractor,reverse pass,288,113,0.9673,0.9363,0.9926,0.3239,0.2669,0.3822
+all sequences,distractor,combination of five,288,113,0.8952,0.8375,0.9536,0.2519,0.1856,0.3185
+outdoor_lab,all,confidence,514,181,0.7507,0.6778,0.8225,0.0631,-0.0274,0.1476
+outdoor_lab,all,depth vs. points,514,181,0.7141,0.6339,0.7907,0.0266,-0.0879,0.1326
+outdoor_lab,all,multi-view,514,181,0.6674,0.5959,0.7375,-0.0202,-0.1085,0.0792
+outdoor_lab,all,epipolar check,514,181,0.7631,0.6906,0.8305,0.0755,-0.0130,0.1606
+outdoor_lab,all,two-view reference,514,181,0.6477,0.5571,0.7394,-0.0398,-0.1169,0.0427
+outdoor_lab,all,images only,514,181,0.6876,0.6109,0.7552,0.0000,0.0000,0.0000
+outdoor_lab,all,focal length spread,514,181,0.7371,0.6530,0.8118,0.0496,-0.0445,0.1430
+outdoor_lab,all,reverse pass,514,181,0.8683,0.8042,0.9215,0.1807,0.1195,0.2462
+outdoor_lab,all,combination of five,514,181,0.7635,0.6917,0.8346,0.0759,-0.0007,0.1526
+outdoor_lab,hidden,confidence,431,98,0.7036,0.6097,0.8039,0.0997,-0.0082,0.2101
+outdoor_lab,hidden,depth vs. points,431,98,0.6558,0.5448,0.7582,0.0519,-0.1107,0.1934
+outdoor_lab,hidden,multi-view,431,98,0.6438,0.5336,0.7470,0.0399,-0.0716,0.1618
+outdoor_lab,hidden,epipolar check,431,98,0.7091,0.6156,0.7826,0.1052,0.0208,0.1888
+outdoor_lab,hidden,two-view reference,431,98,0.5373,0.4217,0.6593,-0.0666,-0.1570,0.0424
+outdoor_lab,hidden,images only,431,98,0.6039,0.4810,0.7108,0.0000,0.0000,0.0000
+outdoor_lab,hidden,focal length spread,431,98,0.6583,0.5641,0.7529,0.0544,-0.0622,0.1767
+outdoor_lab,hidden,reverse pass,431,98,0.7955,0.6945,0.8773,0.1915,0.1058,0.2867
+outdoor_lab,hidden,combination of five,431,98,0.6768,0.5699,0.7755,0.0729,-0.0175,0.1594
+outdoor_lab,clean,confidence,102,28,0.7061,0.5922,0.8013,0.1687,0.0293,0.2961
+outdoor_lab,clean,depth vs. points,102,28,0.4971,0.3542,0.6362,-0.0403,-0.2019,0.1154
+outdoor_lab,clean,multi-view,102,28,0.5574,0.4200,0.6785,0.0200,-0.1158,0.1503
+outdoor_lab,clean,epipolar check,102,28,0.6429,0.5067,0.7656,0.1055,-0.0337,0.2442
+outdoor_lab,clean,two-view reference,102,28,0.5483,0.4116,0.6817,0.0109,-0.1139,0.1292
+outdoor_lab,clean,images only,102,28,0.5374,0.3938,0.6773,0.0000,0.0000,0.0000
+outdoor_lab,clean,focal length spread,102,28,0.7090,0.5969,0.8049,0.1716,0.0205,0.3254
+outdoor_lab,clean,reverse pass,102,28,0.7350,0.6070,0.8494,0.1976,0.0754,0.3237
+outdoor_lab,clean,combination of five,102,28,0.5898,0.4539,0.7242,0.0524,-0.0736,0.1728
+outdoor_lab,blur,confidence,324,96,0.6843,0.5735,0.7877,-0.0572,-0.1661,0.0580
+outdoor_lab,blur,depth vs. points,324,96,0.6667,0.5559,0.7673,-0.0749,-0.2230,0.0646
+outdoor_lab,blur,multi-view,324,96,0.5948,0.5025,0.6973,-0.1468,-0.2592,-0.0135
+outdoor_lab,blur,epipolar check,324,96,0.7361,0.6365,0.8440,-0.0055,-0.1306,0.1003
+outdoor_lab,blur,two-view reference,324,96,0.6494,0.5303,0.7784,-0.0922,-0.1770,-0.0070
+outdoor_lab,blur,images only,324,96,0.7416,0.6404,0.8468,0.0000,0.0000,0.0000
+outdoor_lab,blur,focal length spread,324,96,0.7682,0.6646,0.8568,0.0266,-0.0800,0.1256
+outdoor_lab,blur,reverse pass,324,96,0.8507,0.7522,0.9326,0.1091,0.0371,0.1804
+outdoor_lab,blur,combination of five,324,96,0.7230,0.6166,0.8274,-0.0185,-0.1127,0.0671
+outdoor_lab,distractor,confidence,160,71,0.8455,0.7564,0.9223,0.1405,0.0407,0.2305
+outdoor_lab,distractor,depth vs. points,160,71,0.8512,0.7682,0.9328,0.1462,0.0224,0.2576
+outdoor_lab,distractor,multi-view,160,71,0.7699,0.6772,0.8678,0.0649,-0.0458,0.1886
+outdoor_lab,distractor,epipolar check,160,71,0.8873,0.8102,0.9601,0.1823,0.0903,0.2650
+outdoor_lab,distractor,two-view reference,160,71,0.7292,0.6126,0.8334,0.0242,-0.0849,0.1237
+outdoor_lab,distractor,images only,160,71,0.7050,0.6213,0.7844,0.0000,0.0000,0.0000
+outdoor_lab,distractor,focal length spread,160,71,0.7052,0.5894,0.8144,0.0002,-0.1347,0.1410
+outdoor_lab,distractor,reverse pass,160,71,0.9410,0.8846,0.9858,0.2360,0.1564,0.3142
+outdoor_lab,distractor,combination of five,160,71,0.8665,0.7804,0.9462,0.1615,0.0706,0.2513
+other,all,confidence,480,96,0.8065,0.7669,0.8457,0.1377,0.0585,0.2104
+other,all,depth vs. points,480,96,0.8468,0.8114,0.8835,0.1780,0.1030,0.2481
+other,all,multi-view,480,96,0.7442,0.6974,0.7849,0.0754,-0.0070,0.1435
+other,all,epipolar check,480,96,0.7183,0.6465,0.7943,0.0495,-0.0031,0.0960
+other,all,two-view reference,480,96,0.6776,0.6166,0.7456,0.0088,-0.0353,0.0496
+other,all,images only,480,96,0.6688,0.6259,0.7193,0.0000,0.0000,0.0000
+other,all,focal length spread,480,96,0.8843,0.8408,0.9213,0.2155,0.1443,0.2728
+other,all,reverse pass,480,96,0.9688,0.9432,0.9866,0.2999,0.2360,0.3513
+other,all,combination of five,480,96,0.8580,0.8195,0.8971,0.1892,0.1201,0.2539
+other,hidden,confidence,422,38,0.8666,0.8117,0.9199,0.2152,0.1089,0.3192
+other,hidden,depth vs. points,422,38,0.8708,0.8130,0.9281,0.2193,0.1131,0.3279
+other,hidden,multi-view,422,38,0.7495,0.6728,0.8346,0.0980,-0.0298,0.2385
+other,hidden,epipolar check,422,38,0.7072,0.6436,0.7729,0.0557,-0.0240,0.1542
+other,hidden,two-view reference,422,38,0.6353,0.5747,0.6929,-0.0162,-0.1008,0.0645
+other,hidden,images only,422,38,0.6515,0.5785,0.7211,0.0000,0.0000,0.0000
+other,hidden,focal length spread,422,38,0.8383,0.7540,0.9069,0.1868,0.0884,0.2632
+other,hidden,reverse pass,422,38,0.9512,0.8927,0.9911,0.2997,0.1939,0.3863
+other,hidden,combination of five,422,38,0.8654,0.8026,0.9252,0.2139,0.1077,0.3172
+other,clean,confidence,100,0,,,,,,
+other,clean,depth vs. points,100,0,,,,,,
+other,clean,multi-view,100,0,,,,,,
+other,clean,epipolar check,100,0,,,,,,
+other,clean,two-view reference,100,0,,,,,,
+other,clean,images only,100,0,,,,,,
+other,clean,focal length spread,100,0,,,,,,
+other,clean,reverse pass,100,0,,,,,,
+other,clean,combination of five,100,0,,,,,,
+other,blur,confidence,324,54,0.7164,0.6410,0.7826,-0.0086,-0.1345,0.1035
+other,blur,depth vs. points,324,54,0.7798,0.7157,0.8415,0.0549,-0.0500,0.1504
+other,blur,multi-view,324,54,0.6446,0.5606,0.7233,-0.0804,-0.1876,0.0283
+other,blur,epipolar check,324,54,0.6994,0.6102,0.7903,-0.0255,-0.0822,0.0149
+other,blur,two-view reference,324,54,0.6914,0.6050,0.7836,-0.0336,-0.0918,0.0088
+other,blur,images only,324,54,0.7250,0.6664,0.7979,0.0000,0.0000,0.0000
+other,blur,focal length spread,324,54,0.9162,0.8759,0.9549,0.1912,0.1192,0.2603
+other,blur,reverse pass,324,54,0.9529,0.9098,0.9846,0.2280,0.1473,0.2962
+other,blur,combination of five,324,54,0.7893,0.7277,0.8581,0.0644,-0.0191,0.1580
+other,distractor,confidence,128,42,0.9665,0.9392,0.9880,0.3955,0.3413,0.4530
+other,distractor,depth vs. points,128,42,0.9942,0.9871,0.9997,0.4232,0.3740,0.4796
+other,distractor,multi-view,128,42,0.8920,0.8482,0.9453,0.3210,0.2456,0.4123
+other,distractor,epipolar check,128,42,0.7375,0.6354,0.8415,0.1665,0.0833,0.2610
+other,distractor,two-view reference,128,42,0.6498,0.5824,0.7340,0.0788,0.0183,0.1616
+other,distractor,images only,128,42,0.5710,0.5135,0.6212,0.0000,0.0000,0.0000
+other,distractor,focal length spread,128,42,0.8563,0.7754,0.9267,0.2853,0.2031,0.3699
+other,distractor,reverse pass,128,42,0.9994,0.9976,1.0000,0.4284,0.3788,0.4858
+other,distractor,combination of five,128,42,0.9705,0.9484,0.9895,0.3995,0.3471,0.4566

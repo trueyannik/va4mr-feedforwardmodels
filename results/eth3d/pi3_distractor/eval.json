@@ -1,0 +1,14 @@
+{
+  "manifest": "results/eth3d/manifests/distractor.jsonl",
+  "pred_dir": "/workspace/preds_eth/eth3d_pi3_distractor",
+  "model": null,
+  "undistort": false,
+  "min_baseline": 0.05,
+  "n_groups": 288,
+  "n_missing": 0,
+  "total_s": 237.10994955000933,
+  "repo": {
+    "commit": "9242262e7de94a64125e17e65039377bbf2f6dfa",
+    "dirty": true
+  }
+}

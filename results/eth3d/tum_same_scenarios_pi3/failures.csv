@@ -1,0 +1,16 @@
+level,groups,failures,hidden,auc30_median,abs_rel_median,subset
+blur all 15.0 px,37,3,3,0.8940,0.0417,all sequences
+blur all 30.0 px,37,7,5,0.8417,0.0579,all sequences
+blur all 5.0 px,37,3,3,0.9167,0.0382,all sequences
+blur all 50.0 px,37,20,4,0.6595,0.0831,all sequences
+blur none 0.0 px,37,2,2,0.9286,0.0340,all sequences
+blur one 15.0 px,37,2,2,0.9262,0.0344,all sequences
+blur one 30.0 px,37,3,3,0.9024,0.0347,all sequences
+blur one 5.0 px,37,2,2,0.9262,0.0348,all sequences
+blur one 50.0 px,37,5,5,0.8405,0.0386,all sequences
+clean,161,5,5,0.9381,0.0318,all sequences
+distractor hard first,20,2,2,0.9155,0.0319,all sequences
+distractor hard middle,20,2,2,0.9155,0.0318,all sequences
+distractor none none,37,2,2,0.9286,0.0340,all sequences
+distractor unrelated first,37,1,1,0.9143,0.0342,all sequences
+distractor unrelated middle,37,1,1,0.9155,0.0343,all sequences
