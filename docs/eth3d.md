@@ -140,10 +140,26 @@ AUROC over all three scenarios, with 95% intervals. All score variants come from
 | images only | 0.67 [0.62, 0.72] | 0.84 [0.81, 0.88] | 0.77 [0.68, 0.85] | 0.91 [0.87, 0.94] |
 | two-view reference | 0.62 [0.55, 0.70] | 0.87 [0.83, 0.91] | 0.59 [0.51, 0.72] | 0.88 [0.82, 0.93] |
 
-- **The reverse pass carries over best.** It has the highest AUROC for both models, and its lead over every other score excludes zero (VGGT: at least +0.10 [+0.07, +0.15], against the focal length spread; π³: at least +0.08 [+0.02, +0.15], against the confidence). Leaving out any one sequence gives 0.90 to 0.97 (VGGT) and 0.89 to 0.91 (π³). Failure limits between 0.5 and 0.85 give 0.90 to 0.94 (VGGT) and 0.80 to 0.92 (π³).
+- **The reverse pass carries over best on the groups that were tested** (see the next section for a case that was not). It has the highest AUROC for both models, and its lead over every other score excludes zero (VGGT: at least +0.10 [+0.07, +0.15], against the focal length spread; π³: at least +0.08 [+0.02, +0.15], against the confidence). Leaving out any one sequence gives 0.90 to 0.97 (VGGT) and 0.89 to 0.91 (π³). Failure limits between 0.5 and 0.85 give 0.90 to 0.94 (VGGT) and 0.80 to 0.92 (π³).
 - **The scores based on image matches carry over much worse.** The epipolar check falls from 0.92 to 0.72 for VGGT and from 0.85 to 0.64 for π³. The two-view reference and the images-only baseline also fall clearly.
 - **If the least reliable 20% of the groups are rejected** by the reverse pass, the failure rate falls from 28% to 13% (VGGT) and from 11% to 4% (π³).
 - **Limit of the reverse pass: errors that do not depend on the order.** All 24 failed clean garden groups of VGGT and all 14 of π³ also fail in the reversed order. For VGGT, the two runs differ by only 2.2° in the median there, although the direction of motion is wrong by 14.5°. Within `sfm_garden` the AUROC of the reverse pass is only 0.68 (VGGT) and 0.83 (π³); without this sequence it is 0.97 and 0.90.
+
+### Is the test fair to the reverse pass?
+
+Not entirely, for VGGT. The added image is in first or in middle position, never last. In last position the prediction is fine, but the reversed run breaks, and the disagreement is as large as with the image first. The score shows that the two runs differ, not which of them is wrong. `scripts/check_reverse_pass.py` adds this case from the stored runs: the reversed run of a group with the image first is the run of a group with the image last. The full output is in `results/eth3d/reverse_pass_check.txt`.
+
+| AUROC of the reverse pass | VGGT, TUM | VGGT, ETH3D | π³, TUM | π³, ETH3D |
+|---|---|---|---|---|
+| as tested (image first or middle) | 0.98 [0.96, 0.99] | 0.91 [0.88, 0.95] | 0.89 [0.84, 0.93] | 0.89 [0.86, 0.92] |
+| plus the image in last position | 0.92 [0.90, 0.93] | 0.85 [0.81, 0.88] | 0.88 [0.84, 0.92] | 0.89 [0.86, 0.92] |
+| focal length spread on the same groups | 0.91 [0.89, 0.94] | 0.81 [0.76, 0.85] | 0.81 [0.71, 0.88] | 0.76 [0.70, 0.83] |
+| without any image in first position | 0.97 [0.95, 0.99] | 0.88 [0.83, 0.93] | 0.90 [0.85, 0.93] | 0.89 [0.86, 0.92] |
+
+- With the last position included, the reverse pass is level with the focal length spread on TUM (+0.00 [-0.02, +0.03]) and slightly ahead on ETH3D (+0.04 [+0.00, +0.08]). The other scores need the images and were not computed for this case.
+- Without any image in first position, all scores can be compared. For VGGT the reverse pass is still the best on both datasets. For π³ it is the best on ETH3D and level with the images-only baseline on TUM.
+- For π³ the two runs differ by 0.01 to 0.04° only. This is the rounding of the computation, not the image order. It ranks the failures on both datasets, but it was only measured on an RTX 4090 in bf16 and may depend on the hardware and the precision.
+- The implementation was checked with independent code from the stored poses (VGGT, ETH3D: 0.916 instead of 0.915; π³: 0.893 both). Shuffled labels give 0.50.
 
 ### Why do the matching-based scores fall?
 
@@ -172,5 +188,6 @@ This part was done after the main run to explain its result. It changes no numbe
 | `eval_<model>/` | `auroc.csv` (with intervals, also separately for `sfm_*` and the hall), `failures.csv` |
 | `tum_same_scenarios_<model>/` | the same for TUM |
 | `true_poses_<model>.csv` | matches against true and predicted cameras |
+| `reverse_pass_check.txt` | reverse pass with the added image in last position |
 | `brightness_<model>.csv` | matching-based scores on brightened images |
 | `tum_reproduction.txt`, `environment.txt` | comparison of the repeated TUM run, package versions of the GPU box |
